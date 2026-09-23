@@ -13,8 +13,8 @@ deploy:
   script:
     - Set-Location "$env:CI_PROJECT_DIR"
 
-    # - Write-Host "Installing dependencies..."
-    # - npm ci
+    - Write-Host "Installing dependencies..."
+    - npm ci
 
     - Write-Host "Building Next.js..."
     - npm run build
