@@ -1,0 +1,51 @@
+stages:
+  - deploy
+
+deploy:
+  stage: deploy
+
+  tags:
+    - windows-runner
+
+  variables:
+    DEPLOY_DIR: "D:\\ticketing-next"
+
+  script:
+    - Set-Location "$env:CI_PROJECT_DIR"
+
+    # - Write-Host "Installing dependencies..."
+    # - npm ci
+
+    - Write-Host "Building Next.js..."
+    - npm run build
+
+    - Write-Host "Stopping ticket-next..."
+    - Stop-Service -Name "ticket-next" -Force
+    - Start-Sleep -Seconds 5
+
+    - Write-Host "Preparing deployment directory..."
+    - |
+      $nextDir = Join-Path $env:DEPLOY_DIR ".next"
+
+      if (Test-Path -LiteralPath $nextDir) {
+          Remove-Item -LiteralPath $nextDir -Recurse -Force -ErrorAction Stop
+      }
+
+      New-Item -ItemType Directory -Path $env:DEPLOY_DIR -Force | Out-Null
+
+    - Write-Host "Copying .next..."
+    - Copy-Item "$env:CI_PROJECT_DIR\.next" "$env:DEPLOY_DIR" -Recurse -Force
+
+    - Write-Host "Copying public..."
+    - |
+      $publicDir = Join-Path $env:CI_PROJECT_DIR "public"
+
+      if (Test-Path -LiteralPath $publicDir) {
+          New-Item -ItemType Directory -Path "$env:DEPLOY_DIR\public" -Force | Out-Null
+          Copy-Item "$publicDir\*" "$env:DEPLOY_DIR\public" -Recurse -Force
+      }
+
+    - Write-Host "Starting ticket-next..."
+    - Start-Service -Name "ticket-next"
+
+    - Write-Host "Deployment completed successfully."
