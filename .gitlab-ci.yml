@@ -5,7 +5,7 @@ deploy:
   stage: deploy
 
   tags:
-    - windows-runner
+    - SRV-Webserver
 
   variables:
     DEPLOY_DIR: "D:\\ticketing-next"
