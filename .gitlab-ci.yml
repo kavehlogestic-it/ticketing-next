@@ -14,7 +14,7 @@ deploy:
     - Set-Location "$env:CI_PROJECT_DIR"
 
     - Write-Host "Installing dependencies..."
-    - npm ci
+    - npm install --force
 
     - Write-Host "Building Next.js..."
     - npm run build
