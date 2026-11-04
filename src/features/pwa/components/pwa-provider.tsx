@@ -86,10 +86,7 @@ export function PWAProvider({ children }: PWAProviderProps) {
             const installingWorker = reg.installing;
             if (installingWorker) {
               installingWorker.onstatechange = () => {
-                if (
-                  installingWorker.state === "installed" &&
-                  navigator.serviceWorker.controller
-                ) {
+                if (installingWorker.state === "installed" && navigator.serviceWorker.controller) {
                   console.log("[PWA] New version available.");
                 }
               };
@@ -194,9 +191,9 @@ export function PWAProvider({ children }: PWAProviderProps) {
         <aside
           role="status"
           aria-live="polite"
-          className="fixed top-0 inset-x-0 z-50 bg-amber-600 dark:bg-amber-700 text-white text-xs py-1.5 px-4 text-center flex items-center justify-center gap-2 shadow-md animate-in slide-in-from-top duration-300"
+          className="animate-nv-slide-down bg-warning text-warning-on-solid fixed inset-x-0 top-0 z-50 flex items-center justify-center gap-2 px-4 py-1.5 text-center text-xs shadow-md"
         >
-          <span className="h-2 w-2 rounded-full bg-white animate-pulse" />
+          <span className="animate-nv-pulse size-2 rounded-full bg-current" />
           <span>ارتباط اینترنت قطع است — سامانه در حالت آفلاین کار می‌کند</span>
         </aside>
       )}

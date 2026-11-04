@@ -1,107 +1,61 @@
-/**
- * Component Categories
- *
- * Organize your components by functional category.
- *
- * src/components/
- * ├── ui/                      # Primitive components
- * │   ├── button.tsx
- * │   ├── card.tsx
- * │   ├── input.tsx
- * │   └── label.tsx
- * │
- * ├── layout/                  # Layout components
- * │   ├── header.tsx
- * │   ├── footer.tsx
- * │   ├── sidebar.tsx
- * │   └── main.tsx
- * │
- * ├── navigation/              # Navigation components
- * │   ├── nav-menu.tsx
- * │   ├── breadcrumbs.tsx
- * │   └── tabs.tsx
- * │
- * ├── feedback/                # User feedback components
- * │   ├── alert.tsx
- * │   ├── toast.tsx
- * │   ├── spinner.tsx
- * │   └── progress.tsx
- * │
- * ├── data-display/            # Data display components
- * │   ├── table.tsx
- * │   ├── list.tsx
- * │   ├── grid.tsx
- * │   └── card-grid.tsx
- * │
- * ├── forms/                   # Form-related components
- * │   ├── form.tsx
- * │   ├── text-field.tsx
- * │   ├── select.tsx
- * │   └── checkbox.tsx
- * │
- * └── design-system/           # Design system helpers
- *     ├── tokens.ts
- *     └── index.ts
- */
+# Design System
 
-// Design System Documentation
+The app is built on **[Nova UI](https://www.npmjs.com/package/@darkalpha/nova-ui)** (`@darkalpha/nova-ui`)
+with the **Kaveh** theme: KMS navy (`#295097`) for structure, text and links, Kaveh orange
+(`#f37537`) for actions only, and a Deep Harbour navy dark mode.
 
-## Overview
+## Setup
 
-The design system is a centralized collection of design tokens and component definitions
-that ensure consistency across the application.
+| Piece | Where |
+| --- | --- |
+| Theme provider (`theme="kaveh"`, Vazirmatn fonts, RTL/locale, `<Toaster>`) | `src/components/providers/theme-provider.tsx` |
+| Theme constants (`APP_THEME`, `THEME_STORAGE_KEY`) | `src/config/theme.ts` |
+| No-flash dark mode script (`<ThemeScript>`) | `src/app/[locale]/layout.tsx` |
+| Tailwind v4 + Nova tokens | `src/styles/globals.css` (`@import "tailwindcss"; @import "@darkalpha/nova-ui/tailwind.css";`) |
+| Brand colors / resolved theme for TS code | `src/lib/design-system/index.ts` |
 
-## Design Tokens
+Nova's `tailwind.css` replaces Tailwind's default palette with semantic tokens, so classes like
+`bg-red-500` or `text-gray-600` do not exist. Use the tokens instead:
 
-All design decisions (colors, spacing, typography, shadows) are defined in `src/lib/design-system/tokens.ts`:
+| Purpose | Utilities |
+| --- | --- |
+| Page / panels | `bg-background`, `bg-surface`, `bg-surface-raised`, `bg-surface-sunken`, `hover:bg-surface-hover` |
+| Text | `text-foreground`, `text-foreground-secondary`, `text-foreground-muted`, `text-foreground-disabled` |
+| Lines | `border-border`, `border-border-strong`, `divide-border` |
+| Brand | `bg-primary` (orange, actions only), `text-primary-text` / `bg-primary-subtle` / `border-primary-border` (navy tints), `bg-secondary-solid` (navy) |
+| Status | `{success,warning,danger,info,accent,neutral}` × `-solid`, `-subtle`, `-text`, `-border` (e.g. `bg-danger-subtle text-danger-text`) |
+| Type scale | `text-2xs` … `text-7xl` (note `text-md`, not `text-base`, is the body size) |
+| Motion | `animate-nv-fade-in`, `animate-nv-slide-up`, `animate-nv-pulse`, … |
 
-- **Colors**: Primary, secondary, success, warning, error, and a neutral palette
-- **Spacing**: xs, sm, md, lg, xl, 2xl, 3xl scales
-- **Border Radius**: Visual consistency for rounded corners
-- **Typography**: Font families, sizes, weights, line heights
-- **Shadows**: Subtle to prominent elevation levels
-- **Transitions**: Animation durations for smooth interactions
-- **Breakpoints**: Responsive design breakpoints
+Dark mode follows `[data-nv-mode="dark"]`; the tokens switch automatically, so `dark:` overrides
+are rarely needed.
 
-## Usage
+## Components
 
-### In Components
+Import everything from `@darkalpha/nova-ui`; there is no local `components/ui` kit.
 
-```tsx
-import { designTokens } from "@/lib/design-system";
+- **Primitives:** `Button` (`primary`, `outline`, `ghost`, `danger`, `glass`, `link`, with
+  `loading`, `startIcon`, `endIcon`), `IconButton`, `Badge` (tones + `dot`/`pulse`), `Input`,
+  `Textarea`, `SearchInput`, `PasswordInput`, `InputGroup`, `Select`, `Switch`, `Rating`,
+  `FormField` (label, error and ARIA wiring), `Alert`, `Skeleton`, `Spinner`.
+- **Overlays:** `Dialog`, `Sheet`, `Popover`, `Tooltip`, `NotificationCenter`, `Toaster` / `toast`.
+- **Data & chat:** `Tabs`, `Pagination`, `MessageList`, `MessageGroup`, `Message`, `ChatComposer`,
+  `FileDropzone`, `Avatar`, `CopyButton`, `LineChart` / `BarChart` / `DonutChart`.
+- **Kaveh kit:** `KavehHeader`, `KavehPageHeader`, `KavehCard`, `KavehKpiCard`, `KavehTable`,
+  `KavehNotice`, `KavehEmptyState`, `KavehLoader`, `KavehServiceCard`, `KavehAppIcon`, `KavehMark`,
+  `HorizonDivider`, `Tideband`, `BrandStat`.
 
-export function MyButton() {
-  return (
-    <button style={{ color: designTokens.colors.primary }}>
-      Click me
-    </button>
-  );
-}
-```
+App-level wrappers that stay in this repo:
 
-### In Tailwind Config
-
-The tailwind.config.ts automatically extends Tailwind with these tokens via CSS variables.
-
-### In CSS/Styled Components
-
-```css
-.my-element {
-  color: var(--color-primary);
-  padding: var(--spacing-md);
-  border-radius: var(--radius-lg);
-}
-```
-
-## Component Organization
-
-Organize components by functional category (ui, layout, navigation, feedback, data-display, forms)
-to make them easy to discover and maintain.
+- `components/common/empty-state.tsx` — `KavehEmptyState` with app defaults.
+- `components/forms/form-field.tsx` / `text-field.tsx` — Nova `FormField` bound to react-hook-form.
+- `features/tickets/components/ticket-status-badge.tsx` — maps ticket statuses to Badge tones
+  (`lib/constants/ticket-status.ts`).
 
 ## Best Practices
 
-1. Use design tokens instead of hardcoded values
-2. Maintain responsive design using breakpoints
-3. Follow the component organization structure
-4. Document component props and usage
-5. Use TypeScript for component safety
+1. Reach for a Nova or Kaveh component before writing markup; compose with `className` only for layout.
+2. Use semantic tokens, never raw hex or palette classes (brand hex values live in `brandColors`).
+3. Orange is for the primary action on a screen; everything else is navy, neutral or a status tone.
+4. Use logical properties (`ms-*`, `pe-*`, `start-*`, `border-s-*`) so layouts work in RTL and LTR.
+5. Give icon-only buttons an `aria-label` (Nova's `IconButton` requires one).

@@ -77,8 +77,8 @@ async function DashboardContent() {
 
 export default function DashboardPage() {
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto flex flex-col justify-between">
-      <main className="container mx-auto px-4 py-8 max-w-7xl">
+    <div className="flex min-h-0 flex-1 flex-col justify-between overflow-y-auto">
+      <main className="mx-auto w-full max-w-7xl px-4 py-8">
         <Suspense fallback={<DashboardLoading />}>
           <DashboardContent />
         </Suspense>

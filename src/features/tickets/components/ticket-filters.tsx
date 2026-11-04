@@ -5,7 +5,6 @@ import { useTransition } from "react";
 
 import { TicketPagination } from "@/features/tickets/components/filters/ticket-pagination";
 import { TicketSearchBar } from "@/features/tickets/components/filters/ticket-search-bar";
-import { TicketStatusTabs } from "@/features/tickets/components/filters/ticket-status-tabs";
 import { TicketUserGroupFilter } from "@/features/tickets/components/filters/ticket-user-group-filter";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import type { UserGroup } from "@/types/ticket";
@@ -14,7 +13,6 @@ interface TicketFiltersProps {
   total: number;
   page: number;
   pageSize: number;
-  currentStatus?: string;
   currentSearch?: string;
   currentUserGroupType?: string;
   userGroups?: UserGroup[];
@@ -25,7 +23,6 @@ export function TicketFilters({
   total,
   page,
   pageSize,
-  currentStatus = "",
   currentSearch = "",
   currentUserGroupType = "",
   userGroups = [],
@@ -65,7 +62,11 @@ export function TicketFilters({
     }
 
     if (newParams.userGroupType !== undefined) {
-      if (newParams.userGroupType && newParams.userGroupType !== "all" && newParams.userGroupType !== "") {
+      if (
+        newParams.userGroupType &&
+        newParams.userGroupType !== "all" &&
+        newParams.userGroupType !== ""
+      ) {
         params.set("userGroupType", newParams.userGroupType);
       } else {
         params.delete("userGroupType");
@@ -88,7 +89,7 @@ export function TicketFilters({
   return (
     <div className="space-y-4">
       {/* Search Input, User Group Filter & Total Count */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+      <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
         <div className="flex-1">
           <TicketSearchBar
             currentSearch={currentSearch}
@@ -104,12 +105,6 @@ export function TicketFilters({
           />
         )}
       </div>
-
-      {/* Status Filter Tabs */}
-      <TicketStatusTabs
-        currentStatus={currentStatus}
-        onStatusChange={(status) => updateFilters({ status })}
-      />
 
       {/* Pagination Controls */}
       <TicketPagination

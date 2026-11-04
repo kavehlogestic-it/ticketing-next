@@ -1,7 +1,8 @@
+import { Badge, CopyButton, Rating, Tideband } from "@darkalpha/nova-ui";
 import { Calendar, Clock, FolderTree, Hash, Star, Tag } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 
-import { Badge } from "@/components/ui/badge";
 import { TicketStatusBadge } from "@/features/tickets/components/ticket-status-badge";
 import type { TicketDetail } from "@/types/ticket";
 import { formatDate } from "@/utils/date";
@@ -10,109 +11,83 @@ interface TicketMetaDetailsProps {
   ticket: TicketDetail;
 }
 
+function MetaRow({
+  icon,
+  label,
+  children,
+}: {
+  icon: ReactNode;
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-3 py-1">
+      <dt className="text-foreground-muted flex items-center gap-1.5 [&_svg]:size-3.5">
+        {icon}
+        <span>{label}</span>
+      </dt>
+      <dd className="text-foreground text-end font-medium">{children}</dd>
+    </div>
+  );
+}
+
 export function TicketMetaDetails({ ticket }: TicketMetaDetailsProps) {
   const locale = useLocale();
   const t = useTranslations("tickets.meta");
+  const rate = ticket.ticketRate?.rate ?? 0;
 
   return (
-    <div className="space-y-3.5 pt-2 border-t">
-      <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-        {t("details")}
-      </h3>
+    <section className="space-y-3.5">
+      <Tideband size="sm">{t("details")}</Tideband>
 
-      <div className="space-y-3 text-xs">
-        {/* Status */}
-        <div className="flex items-center justify-between py-1">
-          <span className="text-muted-foreground flex items-center gap-1.5">
-            <Tag className="h-3.5 w-3.5" />
-            <span>{t("status")}</span>
-          </span>
-          <TicketStatusBadge status={ticket.ticketStatus} />
-        </div>
+      <dl className="space-y-3 text-xs">
+        <MetaRow icon={<Tag />} label={t("status")}>
+          <TicketStatusBadge status={ticket.ticketStatus} size="sm" />
+        </MetaRow>
 
-        {/* User Rating (if available) */}
-        {ticket.ticketRate?.rate != null && ticket.ticketRate.rate > 0 ? (
-          <div className="flex items-center justify-between py-1">
-            <span className="text-muted-foreground flex items-center gap-1.5">
-              <Star className="h-3.5 w-3.5 text-amber-500 fill-amber-500" />
-              <span>{t("userRating")}</span>
+        {rate > 0 ? (
+          <MetaRow icon={<Star />} label={t("userRating")}>
+            <span className="flex items-center gap-1.5">
+              <span className="text-warning-text font-mono font-bold">{rate} / 5</span>
+              <Rating value={rate} readOnly size="sm" label={t("userRating")} />
             </span>
-            <div className="flex items-center gap-1 font-medium text-foreground text-end">
-              <span className="font-mono text-xs text-amber-600 dark:text-amber-400 font-bold">
-                {ticket.ticketRate.rate} / 5
-              </span>
-              <div className="flex items-center">
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <Star
-                    key={star}
-                    className={`h-3 w-3 ${
-                      star <= (ticket.ticketRate?.rate ?? 0)
-                        ? "fill-amber-400 text-amber-400"
-                        : "text-muted-foreground/20"
-                    }`}
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
+          </MetaRow>
         ) : null}
 
-        {/* Category */}
-        <div className="flex items-center justify-between py-1">
-          <span className="text-muted-foreground flex items-center gap-1.5">
-            <FolderTree className="h-3.5 w-3.5" />
-            <span>{t("category")}</span>
-          </span>
-          <span className="font-medium text-foreground text-end">
-            {ticket.ticketGroupTitle || "—"}
-          </span>
-        </div>
+        <MetaRow icon={<FolderTree />} label={t("category")}>
+          {ticket.ticketGroupTitle || "—"}
+        </MetaRow>
 
-        {/* User Group */}
-        <div className="flex items-center justify-between py-1">
-          <span className="text-muted-foreground flex items-center gap-1.5">
-            <Hash className="h-3.5 w-3.5" />
-            <span>{t("userGroup")}</span>
-          </span>
-          <Badge variant="secondary" className="text-xs font-normal">
+        <MetaRow icon={<Hash />} label={t("userGroup")}>
+          <Badge variant="secondary" size="sm">
             {ticket.userGroupTitle || "—"}
           </Badge>
-        </div>
+        </MetaRow>
 
-        {/* Created At */}
-        <div className="flex items-center justify-between py-1">
-          <span className="text-muted-foreground flex items-center gap-1.5">
-            <Calendar className="h-3.5 w-3.5" />
-            <span>{t("created")}</span>
-          </span>
-          <span className="font-medium text-foreground text-end font-mono text-[11px]" suppressHydrationWarning>
+        <MetaRow icon={<Calendar />} label={t("created")}>
+          <span className="text-2xs font-mono" suppressHydrationWarning>
             {formatDate(ticket.ticketDate, locale)}
           </span>
-        </div>
+        </MetaRow>
 
-        {/* Last Activity */}
-        <div className="flex items-center justify-between py-1">
-          <span className="text-muted-foreground flex items-center gap-1.5">
-            <Clock className="h-3.5 w-3.5" />
-            <span>{t("lastReply")}</span>
-          </span>
-          <span className="font-medium text-foreground text-end font-mono text-[11px]" suppressHydrationWarning>
+        <MetaRow icon={<Clock />} label={t("lastReply")}>
+          <span className="text-2xs font-mono" suppressHydrationWarning>
             {formatDate(ticket.lastReplyDateTime, locale)}
           </span>
-        </div>
+        </MetaRow>
+      </dl>
 
-        {/* Tracking Code */}
-        {ticket.trackCode && (
-          <div className="pt-2 border-t">
-            <span className="text-[11px] text-muted-foreground block mb-1">
-              {t("trackingCode")}
-            </span>
-            <span className="font-mono text-[11px] text-foreground bg-muted/60 px-2 py-1 rounded block break-all">
+      {ticket.trackCode ? (
+        <div className="border-border space-y-1 border-t pt-3">
+          <span className="text-2xs text-foreground-muted block">{t("trackingCode")}</span>
+          <div className="bg-surface-sunken flex items-center gap-2 rounded-md px-2 py-1">
+            <span className="text-2xs text-foreground flex-1 font-mono break-all">
               {ticket.trackCode}
             </span>
+            <CopyButton value={ticket.trackCode} aria-label={t("trackingCode")} />
           </div>
-        )}
-      </div>
-    </div>
+        </div>
+      ) : null}
+    </section>
   );
 }

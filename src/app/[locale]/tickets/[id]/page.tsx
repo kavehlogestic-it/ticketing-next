@@ -1,3 +1,4 @@
+import { Badge, IconButton } from "@darkalpha/nova-ui";
 import { ArrowRight } from "lucide-react";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -5,13 +6,11 @@ import { getLocale } from "next-intl/server";
 import { Suspense } from "react";
 
 import TicketDetailLoading from "@/app/[locale]/tickets/[id]/loading";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { ChangeStatusDialog } from "@/features/tickets/components/change-status-dialog";
+import { MobileTicketInfoButton } from "@/features/tickets/components/chat/mobile-ticket-info-button";
 import { TicketChatThread } from "@/features/tickets/components/chat/ticket-chat-thread";
 import { TicketInfoPanel } from "@/features/tickets/components/chat/ticket-info-panel";
 import { CloseTicketDialog } from "@/features/tickets/components/close-ticket-dialog";
-import { MobileTicketInfoButton } from "@/features/tickets/components/chat/mobile-ticket-info-button";
 import { TicketStatusBadge } from "@/features/tickets/components/ticket-status-badge";
 import { Link, redirect } from "@/i18n/navigation";
 import {
@@ -65,45 +64,42 @@ async function TicketDetailContent({ params }: TicketDetailPageProps) {
   const canReply = canRespondToTicket(user, ticket);
 
   return (
-    <div className="flex flex-col flex-1 h-full min-h-0 overflow-hidden bg-background">
+    <div className="bg-background flex h-full min-h-0 flex-1 flex-col overflow-hidden">
       {/* Pinned Sticky Ticket Header */}
-      <header className="shrink-0 border-b bg-card px-4 py-3 sm:px-6 shadow-2xs z-10">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
+      <header className="border-border bg-surface relative z-10 shrink-0 border-b px-4 py-3 shadow-xs sm:px-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-3">
             {/* Back button */}
-            <Button
-              asChild
-              variant="ghost"
-              size="icon"
-              className="h-8 w-8 shrink-0 text-muted-foreground hover:text-foreground"
-              title="بازگشت به لیست تیکت‌ها"
-            >
+            <IconButton asChild variant="ghost" size="sm" aria-label="بازگشت به لیست تیکت‌ها">
               <Link href="/tickets">
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="size-4 ltr:rotate-180" />
               </Link>
-            </Button>
+            </IconButton>
 
             {/* Subject and ID */}
             <div className="flex flex-col truncate">
               <div className="flex items-center gap-2">
-                <Badge variant="outline" className="font-mono text-xs font-bold shrink-0">
+                <Badge variant="outline" size="sm" className="shrink-0 font-mono font-bold">
                   #{ticket.ticketId}
                 </Badge>
-                <TicketStatusBadge status={ticket.ticketStatus} />
+                <TicketStatusBadge status={ticket.ticketStatus} size="sm" />
                 {ticket.ticketGroupTitle ? (
-                  <Badge variant="secondary" className="hidden sm:inline-flex text-xs font-normal">
+                  <Badge variant="secondary" size="sm" className="hidden sm:inline-flex">
                     {ticket.ticketGroupTitle}
                   </Badge>
                 ) : null}
               </div>
-              <h1 className="text-sm sm:text-base font-bold text-foreground truncate mt-0.5" title={ticket.ticketSubject}>
+              <h1
+                className="text-foreground mt-0.5 truncate text-sm font-bold sm:text-base"
+                title={ticket.ticketSubject}
+              >
                 {ticket.ticketSubject}
               </h1>
             </div>
           </div>
 
           {/* Quick Header Actions (Visible on Mobile / Tablet) */}
-          <div className="flex items-center gap-1.5 sm:gap-2 self-end sm:self-center shrink-0">
+          <div className="flex shrink-0 items-center gap-1.5 self-end sm:gap-2 sm:self-center">
             <MobileTicketInfoButton
               ticket={ticket}
               showChangeStatus={showChangeStatus}
@@ -128,7 +124,7 @@ async function TicketDetailContent({ params }: TicketDetailPageProps) {
       </header>
 
       {/* Main Ticket Workspace: Left Chat Column + Full-Height Right Info Panel */}
-      <div className="flex-1 flex min-h-0 overflow-hidden">
+      <div className="flex min-h-0 flex-1 overflow-hidden">
         {/* Left Column: Live Chat Conversation Thread + Bottom Composer */}
         <TicketChatThread
           ticket={ticket}
@@ -140,7 +136,7 @@ async function TicketDetailContent({ params }: TicketDetailPageProps) {
         />
 
         {/* Right Column: Desktop Full-Height Sticky Ticket Information & Actions Panel */}
-        <aside className="hidden lg:flex w-80 lg:w-96 shrink-0 h-full border-s border-border bg-card flex-col min-h-0">
+        <aside className="border-border bg-surface hidden h-full min-h-0 w-80 shrink-0 flex-col border-s lg:flex lg:w-96">
           <TicketInfoPanel
             ticket={ticket}
             showChangeStatus={showChangeStatus}

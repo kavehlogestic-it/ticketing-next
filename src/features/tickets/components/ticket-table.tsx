@@ -1,9 +1,11 @@
 "use client";
 
-import { MessageSquare, Paperclip, Star } from "lucide-react";
+import { Badge, KavehTable, type KavehTableColumn } from "@darkalpha/nova-ui";
+import { MessageSquare, Paperclip } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
-import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/common/empty-state";
+import { TicketRateBadge } from "@/features/tickets/components/ticket-rate-badge";
 import { TicketStatusBadge } from "@/features/tickets/components/ticket-status-badge";
 import { Link } from "@/i18n/navigation";
 import type { TicketSummary } from "@/types/ticket";
@@ -13,87 +15,109 @@ interface TicketTableProps {
   tickets: TicketSummary[];
 }
 
+const muted = <span className="text-foreground-muted text-xs">—</span>;
+
+/** The tickets list in the Kaveh table style. Paging and filtering stay server side. */
 export function TicketTable({ tickets }: TicketTableProps) {
   const locale = useLocale();
   const t = useTranslations("tickets.table");
 
+  const columns: KavehTableColumn<TicketSummary>[] = [
+    {
+      key: "ticketId",
+      header: t("ticketId"),
+      width: "6rem",
+      render: (ticket) => (
+        <span className="text-foreground-muted font-mono text-xs">#{ticket.ticketId}</span>
+      ),
+    },
+    {
+      key: "ticketSubject",
+      header: t("subject"),
+      render: (ticket) => (
+        <Link
+          href={`/tickets/${ticket.ticketId}`}
+          className="nv-underline text-foreground hover:text-primary-text flex max-w-[280px] items-center gap-1.5 font-medium transition-colors"
+        >
+          <span className="line-clamp-1">{ticket.ticketSubject}</span>
+          {ticket.ticketAttachment ? (
+            <Paperclip className="text-foreground-muted size-3.5 shrink-0" aria-label="پیوست" />
+          ) : null}
+        </Link>
+      ),
+    },
+    {
+      key: "ticketStatus",
+      header: t("status"),
+      render: (ticket) => (
+        <div className="flex items-center gap-1.5 whitespace-nowrap">
+          <TicketStatusBadge status={ticket.ticketStatus} size="sm" />
+          <TicketRateBadge rate={ticket.ticketRate?.rate} />
+        </div>
+      ),
+    },
+    {
+      key: "ticketGroupTitle",
+      header: t("category"),
+      render: (ticket) =>
+        ticket.ticketGroupTitle ? (
+          <Badge variant="secondary" size="sm" className="whitespace-nowrap">
+            {ticket.ticketGroupTitle}
+          </Badge>
+        ) : (
+          muted
+        ),
+    },
+    {
+      key: "accountFullName",
+      header: t("issuer"),
+      render: (ticket) => (
+        <span className="text-xs whitespace-nowrap">{ticket.accountFullName || "—"}</span>
+      ),
+    },
+    {
+      key: "userGroupTitle",
+      header: t("userGroup"),
+      render: (ticket) => (
+        <span className="text-foreground-secondary text-xs whitespace-nowrap">
+          {ticket.userGroupTitle || "—"}
+        </span>
+      ),
+    },
+    {
+      key: "ticketDate",
+      header: t("lastUpdate"),
+      render: (ticket) => (
+        <span
+          className="text-foreground-muted font-mono text-xs whitespace-nowrap"
+          suppressHydrationWarning
+        >
+          {formatDate(ticket.ticketDate, locale)}
+        </span>
+      ),
+    },
+    {
+      key: "replyCount",
+      header: t("replies"),
+      align: "center",
+      render: (ticket) => (
+        <span className="text-foreground-muted inline-flex items-center gap-1 text-xs">
+          <MessageSquare className="size-3.5" />
+          {ticket.replyCount ?? 0}
+        </span>
+      ),
+    },
+  ];
+
   return (
-    <div className="overflow-x-auto rounded-lg border bg-card">
-      <table className="w-full text-start text-sm">
-        <thead className="border-b bg-muted/40 text-xs font-semibold uppercase text-muted-foreground">
-          <tr>
-            <th className="px-4 py-3 text-start">{t("ticketId")}</th>
-            <th className="px-4 py-3 text-start">{t("subject")}</th>
-            <th className="px-4 py-3 text-start">{t("status")}</th>
-            <th className="px-4 py-3 text-start">{t("category")}</th>
-            <th className="px-4 py-3 text-start">{t("issuer")}</th>
-            <th className="px-4 py-3 text-start">{t("userGroup")}</th>
-            <th className="px-4 py-3 text-start">{t("lastUpdate")}</th>
-            <th className="px-4 py-3 text-center">{t("replies")}</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-border">
-          {tickets.map((ticket) => (
-            <tr
-              key={ticket.ticketId}
-              className="transition-colors hover:bg-muted/20"
-            >
-              <td className="px-4 py-3.5 font-mono text-xs text-muted-foreground">
-                #{ticket.ticketId}
-              </td>
-              <td className="px-4 py-3.5 max-w-[280px]">
-                <Link
-                  href={`/tickets/${ticket.ticketId}`}
-                  className="font-medium text-foreground hover:text-primary transition-colors flex items-center gap-1.5 line-clamp-1"
-                >
-                  <span>{ticket.ticketSubject}</span>
-                  {ticket.ticketAttachment ? (
-                    <Paperclip className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                  ) : null}
-                </Link>
-              </td>
-              <td className="px-4 py-3.5 whitespace-nowrap">
-                <div className="flex items-center gap-1.5">
-                  <TicketStatusBadge status={ticket.ticketStatus} />
-                  {ticket.ticketRate?.rate != null && ticket.ticketRate.rate > 0 ? (
-                    <span
-                      className="inline-flex items-center gap-0.5 text-xs text-amber-500 font-mono font-semibold"
-                      title={`امتیاز: ${ticket.ticketRate.rate} از ۵`}
-                    >
-                      <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                      <span>{ticket.ticketRate.rate}</span>
-                    </span>
-                  ) : null}
-                </div>
-              </td>
-              <td className="px-4 py-3.5 whitespace-nowrap">
-                {ticket.ticketGroupTitle ? (
-                  <Badge variant="secondary" className="font-normal text-xs">
-                    {ticket.ticketGroupTitle}
-                  </Badge>
-                ) : (
-                  <span className="text-muted-foreground text-xs">—</span>
-                )}
-              </td>
-              <td className="px-4 py-3.5 whitespace-nowrap text-xs text-foreground">
-                {ticket.accountFullName || "—"}
-              </td>
-              <td className="px-4 py-3.5 whitespace-nowrap text-xs text-muted-foreground">
-                {ticket.userGroupTitle || "—"}
-              </td>
-              <td className="px-4 py-3.5 whitespace-nowrap text-xs text-muted-foreground font-mono" suppressHydrationWarning>
-                {formatDate(ticket.ticketDate, locale)}
-              </td>
-              <td className="px-4 py-3.5 whitespace-nowrap text-center text-xs">
-                <span className="inline-flex items-center gap-1 text-muted-foreground">
-                  <MessageSquare className="h-3.5 w-3.5" />
-                  <span>{ticket.replyCount ?? 0}</span>
-                </span>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <KavehTable
+      variant="band"
+      density="comfortable"
+      columns={columns}
+      rows={tickets}
+      rowKey={(ticket) => String(ticket.ticketId)}
+      count={null}
+      empty={<EmptyState title="تیکتی برای نمایش وجود ندارد." />}
+    />
   );
 }

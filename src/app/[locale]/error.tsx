@@ -1,8 +1,8 @@
 "use client";
 
+import { Button, ErrorState } from "@darkalpha/nova-ui";
+import { RotateCcw } from "lucide-react";
 import { useEffect } from "react";
-
-import { Button } from "@/components/ui/button";
 
 export default function Error({
   error,
@@ -17,9 +17,16 @@ export default function Error({
   }, [error]);
 
   return (
-    <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4">
-      <h2 className="text-xl font-semibold">Something went wrong</h2>
-      <Button onClick={() => reset()}>Try again</Button>
+    <div className="flex min-h-[50vh] flex-1 items-center justify-center p-6">
+      <ErrorState
+        title="خطایی رخ داد"
+        description="در بارگذاری این صفحه مشکلی پیش آمد. لطفاً دوباره تلاش کنید."
+        actions={
+          <Button onClick={() => reset()} startIcon={<RotateCcw className="size-4" />}>
+            تلاش مجدد
+          </Button>
+        }
+      />
     </div>
   );
 }

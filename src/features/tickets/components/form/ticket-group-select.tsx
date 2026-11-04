@@ -1,5 +1,14 @@
-import { Label } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
+"use client";
+
+import {
+  FormField,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@darkalpha/nova-ui";
+
 import type { TicketGroup } from "@/types/ticket";
 
 interface TicketGroupSelectProps {
@@ -7,23 +16,21 @@ interface TicketGroupSelectProps {
   disabled?: boolean;
 }
 
-export function TicketGroupSelect({
-  ticketGroups,
-  disabled = false,
-}: TicketGroupSelectProps) {
+export function TicketGroupSelect({ ticketGroups, disabled = false }: TicketGroupSelectProps) {
   return (
-    <div className="space-y-2">
-      <Label htmlFor="TicketGroupId" className="text-sm font-semibold">
-        دسته‌بندی تیکت <span className="text-destructive">*</span>
-      </Label>
-      <Select id="TicketGroupId" name="TicketGroupId" required disabled={disabled}>
-        <option value="">--- انتخاب نوع تیکت ---</option>
-        {ticketGroups.map((group) => (
-          <option key={group.ticketGroupId} value={group.ticketGroupId}>
-            {group.ticketGroupTitle}
-          </option>
-        ))}
+    <FormField id="TicketGroupId" label="دسته‌بندی تیکت" required disabled={disabled}>
+      <Select name="TicketGroupId" required disabled={disabled}>
+        <SelectTrigger>
+          <SelectValue placeholder="--- انتخاب نوع تیکت ---" />
+        </SelectTrigger>
+        <SelectContent>
+          {ticketGroups.map((group) => (
+            <SelectItem key={group.ticketGroupId} value={String(group.ticketGroupId)}>
+              {group.ticketGroupTitle}
+            </SelectItem>
+          ))}
+        </SelectContent>
       </Select>
-    </div>
+    </FormField>
   );
 }

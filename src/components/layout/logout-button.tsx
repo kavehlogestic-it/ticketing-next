@@ -1,10 +1,10 @@
 "use client";
 
+import { Button } from "@darkalpha/nova-ui";
 import { LogOut } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useTransition } from "react";
 
-import { Button } from "@/components/ui/button";
 import { logoutAction } from "@/features/auth/actions/logout-action";
 
 export function LogoutButton() {
@@ -22,14 +22,13 @@ export function LogoutButton() {
       variant="ghost"
       size="sm"
       onClick={handleLogout}
-      disabled={isPending}
-      className="gap-1.5 text-xs text-muted-foreground hover:text-destructive"
-      title={isPending ? t("actions.loggingOut") : t("actions.logout")}
+      loading={isPending}
+      loadingText={t("actions.loggingOut")}
+      className="text-foreground-muted hover:text-danger-text"
+      title={t("actions.logout")}
+      startIcon={<LogOut className="size-4" />}
     >
-      <LogOut className="h-4 w-4" />
-      <span className="hidden sm:inline">
-        {isPending ? t("actions.loggingOut") : t("actions.logout")}
-      </span>
+      <span className="hidden sm:inline">{t("actions.logout")}</span>
     </Button>
   );
 }

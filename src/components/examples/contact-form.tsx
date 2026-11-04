@@ -1,10 +1,10 @@
 "use client";
 
+import { Button } from "@darkalpha/nova-ui";
 import { z } from "zod";
 
 import { Form } from "@/components/forms/form";
 import { TextField } from "@/components/forms/text-field";
-import { Button } from "@/components/ui/button";
 
 const contactSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),

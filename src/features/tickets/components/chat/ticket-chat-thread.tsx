@@ -1,16 +1,13 @@
 "use client";
 
-import { AlertTriangle, Radio, Volume2, VolumeX } from "lucide-react";
+import { Badge, Button, StatusIndicator } from "@darkalpha/nova-ui";
+import { Volume2, VolumeX } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { Badge } from "@/components/ui/badge";
 import { useNotificationStore } from "@/features/notifications/stores/notification-store";
 import { ChatComposer } from "@/features/tickets/components/chat/chat-composer";
 import { ChatScrollArea } from "@/features/tickets/components/chat/chat-scroll-area";
-import {
-  type SignalRStatus,
-  subscribeToTicketSignalR,
-} from "@/lib/realtime/signalr-ticket-hub";
+import { type SignalRStatus, subscribeToTicketSignalR } from "@/lib/realtime/signalr-ticket-hub";
 import type { TicketDetail, TicketReply } from "@/types/ticket";
 
 interface TicketChatThreadProps {
@@ -36,20 +33,20 @@ function normalizeText(text?: string | null) {
 function isMatchingReply(base: TicketReply, optimistic: TicketReply): boolean {
   if (base.replyId === optimistic.replyId) return true;
   if (base.accountId !== optimistic.accountId) return false;
-  
+
   // Aggressively normalize text to avoid newline/whitespace mismatches
   const normBase = (base.text ?? "").trim().replace(/\s+/g, "");
   const normOpt = (optimistic.text ?? "").trim().replace(/\s+/g, "");
   if (normBase !== normOpt) return false;
 
   // Avoid parsing base.replyDate since the server might return it without a timezone
-  // offset, causing huge mismatches when parsed locally. We just check if the 
+  // offset, causing huge mismatches when parsed locally. We just check if the
   // optimistic reply was created recently.
   const optTime = new Date(optimistic.replyDate).getTime();
   if (!Number.isNaN(optTime) && Date.now() - optTime < OPTIMISTIC_MATCH_WINDOW_MS) {
     return true;
   }
-  
+
   return false;
 }
 
@@ -106,10 +103,7 @@ export function TicketChatThread({
         // Trigger notification for replies from other users.
         // The store plays sound and records notification history without
         // obstructing the active chat window with a toast banner.
-        if (
-          incomingReply.accountId !== currentUserAccountId &&
-          incomingReply.accountId !== 0
-        ) {
+        if (incomingReply.accountId !== currentUserAccountId && incomingReply.accountId !== 0) {
           addNotification({
             type: "ticket.reply.created",
             title: `پاسخ جدید در تیکت #${ticket.ticketId}`,
@@ -170,7 +164,7 @@ export function TicketChatThread({
   const handleSendSuccess = (id: number, serverReplyId?: number) => {
     if (serverReplyId) {
       setOptimisticReplies((prev) =>
-        prev.map((r) => (r.replyId === id ? { ...r, replyId: serverReplyId } : r))
+        prev.map((r) => (r.replyId === id ? { ...r, replyId: serverReplyId } : r)),
       );
     }
   };
@@ -220,56 +214,58 @@ export function TicketChatThread({
   );
 
   return (
-    <section className="flex-1 flex flex-col min-h-0 min-w-0 bg-background/50">
+    <section className="bg-background flex min-h-0 min-w-0 flex-1 flex-col">
       {/* Real-time Status Sub-header */}
-      <div className="flex items-center justify-between px-4 py-1.5 border-b bg-card/60 text-[11px] font-mono shrink-0">
-        <div className="flex items-center gap-2">
-          {status === "connected" ? (
-            <span className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
-              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>ارتباط زنده فعال</span>
-            </span>
-          ) : status === "connecting" ? (
-            <span className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400">
-              <Radio className="h-3 w-3 animate-spin" />
-              <span>در حال اتصال به سرور گفتگو...</span>
-            </span>
-          ) : status === "reconnecting" ? (
-            <span className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400">
-              <span className="h-2 w-2 rounded-full bg-amber-500 animate-ping" />
-              <span>در حال اتصال مجدد...</span>
-            </span>
-          ) : (
-            <span className="flex items-center gap-1.5 text-destructive">
-              <AlertTriangle className="h-3 w-3" />
-              <span className="truncate max-w-[300px]">ارتباط زنده قطع است</span>
-            </span>
-          )}
-        </div>
+      <div className="border-border bg-surface/95 flex shrink-0 items-center justify-between border-b px-4 py-1.5">
+        <StatusIndicator
+          status={
+            status === "connected"
+              ? "online"
+              : status === "connecting" || status === "reconnecting"
+                ? "away"
+                : "offline"
+          }
+          pulse={status !== "disconnected"}
+          label={
+            status === "connected"
+              ? "ارتباط زنده فعال"
+              : status === "connecting"
+                ? "در حال اتصال به سرور گفتگو..."
+                : status === "reconnecting"
+                  ? "در حال اتصال مجدد..."
+                  : "ارتباط زنده قطع است"
+          }
+          className="text-2xs"
+        />
 
         <div className="flex items-center gap-2">
           {/* Sound Mute / Unmute Quick Toggle */}
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="xs"
             onClick={() => updatePreferences({ soundEnabled: !preferences.soundEnabled })}
-            className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/80 transition-colors flex items-center gap-1 text-[11px]"
-            title={preferences.soundEnabled ? "صدای پیام‌ها فعال است (کلیک برای قطع صدا)" : "صدای پیام‌ها قطع است (کلیک برای فعالسازی)"}
+            title={
+              preferences.soundEnabled
+                ? "صدای پیام‌ها فعال است (کلیک برای قطع صدا)"
+                : "صدای پیام‌ها قطع است (کلیک برای فعالسازی)"
+            }
             aria-label={preferences.soundEnabled ? "قطع صدای اعلان‌ها" : "فعال‌سازی صدای اعلان‌ها"}
+            aria-pressed={preferences.soundEnabled}
+            startIcon={
+              preferences.soundEnabled ? (
+                <Volume2 className="text-primary-text size-3.5" />
+              ) : (
+                <VolumeX className="size-3.5" />
+              )
+            }
           >
-            {preferences.soundEnabled ? (
-              <>
-                <Volume2 className="h-3.5 w-3.5 text-primary" />
-                <span className="hidden sm:inline">صدا فعال</span>
-              </>
-            ) : (
-              <>
-                <VolumeX className="h-3.5 w-3.5 text-muted-foreground" />
-                <span className="hidden sm:inline">بی‌صدا</span>
-              </>
-            )}
-          </button>
+            <span className="hidden sm:inline">
+              {preferences.soundEnabled ? "صدا فعال" : "بی‌صدا"}
+            </span>
+          </Button>
 
-          <Badge variant="outline" className="text-[10px] h-4 py-0 font-normal">
+          <Badge variant="outline" size="sm" className="font-mono">
             اتاق #{ticket.ticketId}
           </Badge>
         </div>

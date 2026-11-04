@@ -1,4 +1,8 @@
 export function FormError({ message }: { message?: string }) {
   if (!message) return null;
-  return <p className="text-sm text-destructive">{message}</p>;
+  return (
+    <p role="alert" className="text-danger-text text-sm">
+      {message}
+    </p>
+  );
 }

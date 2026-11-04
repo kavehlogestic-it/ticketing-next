@@ -1,4 +1,5 @@
-import { Headphones, User as UserIcon } from "lucide-react";
+import { Avatar, Tideband } from "@darkalpha/nova-ui";
+import { Headphones } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 interface TicketParticipantsProps {
@@ -9,42 +10,35 @@ export function TicketParticipants({ issuerName }: TicketParticipantsProps) {
   const t = useTranslations("tickets.meta");
 
   return (
-    <div className="space-y-3 pt-2 border-t">
-      <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-        {t("participants")}
-      </h3>
+    <section className="space-y-3">
+      <Tideband size="sm">{t("participants")}</Tideband>
 
       <div className="space-y-2.5">
-        {/* Issuer Card */}
-        <div className="flex items-center gap-2.5 rounded-lg border border-border/70 p-2.5 bg-muted/20">
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-secondary text-secondary-foreground shrink-0">
-            <UserIcon className="h-4 w-4 text-muted-foreground" />
-          </div>
+        <div className="border-border bg-surface-sunken flex items-center gap-2.5 rounded-lg border p-2.5">
+          <Avatar size="sm" name={issuerName || t("issuer")} />
           <div className="truncate">
-            <span className="font-medium text-xs text-foreground block truncate">
+            <span className="text-foreground block truncate text-xs font-medium">
               {issuerName || t("issuer")}
             </span>
-            <span className="text-[10px] text-muted-foreground">
-              {t("issuer")}
-            </span>
+            <span className="text-2xs text-foreground-muted">{t("issuer")}</span>
           </div>
         </div>
 
-        {/* Responder Support Team Card */}
-        <div className="flex items-center gap-2.5 rounded-lg border border-primary/30 p-2.5 bg-primary/5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground shrink-0">
-            <Headphones className="h-4 w-4" />
-          </div>
+        <div className="border-primary-border border-s-primary bg-primary-subtle flex items-center gap-2.5 rounded-lg border border-s-4 p-2.5">
+          <Avatar
+            size="sm"
+            name={t("supportTeam")}
+            fallback={<Headphones className="size-4" />}
+            className="bg-secondary-solid text-secondary-on-solid"
+          />
           <div className="truncate">
-            <span className="font-medium text-xs text-foreground block truncate">
+            <span className="text-foreground block truncate text-xs font-medium">
               {t("supportTeam")}
             </span>
-            <span className="text-[10px] text-primary">
-              {t("responder")}
-            </span>
+            <span className="text-2xs text-primary-text">{t("responder")}</span>
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

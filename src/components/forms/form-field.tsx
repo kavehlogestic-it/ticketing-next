@@ -1,18 +1,24 @@
 "use client";
 
+import { FormField as NovaFormField } from "@darkalpha/nova-ui";
 import type { ReactNode } from "react";
 import { useFormContext } from "react-hook-form";
 
-import { FormError } from "@/components/forms/form-error";
-import { Label } from "@/components/ui/label";
-
+/**
+ * Nova UI FormField bound to the surrounding react-hook-form context: label,
+ * error message and ARIA wiring come from the design system.
+ */
 export function FormField({
   name,
   label,
+  description,
+  required,
   children,
 }: {
   name: string;
   label: string;
+  description?: ReactNode;
+  required?: boolean;
   children: ReactNode;
 }) {
   const {
@@ -22,10 +28,14 @@ export function FormField({
   const error = errors[name]?.message as string | undefined;
 
   return (
-    <div className="space-y-1.5">
-      <Label htmlFor={name}>{label}</Label>
+    <NovaFormField
+      id={name}
+      label={label}
+      description={description}
+      error={error}
+      required={required}
+    >
       {children}
-      <FormError message={error} />
-    </div>
+    </NovaFormField>
   );
 }

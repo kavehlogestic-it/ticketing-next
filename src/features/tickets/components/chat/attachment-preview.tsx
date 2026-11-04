@@ -1,9 +1,9 @@
 "use client";
 
+import { Button } from "@darkalpha/nova-ui";
 import { Download, Eye, FileSpreadsheet, FileText, Image as ImageIcon } from "lucide-react";
 import { useState } from "react";
 
-import { Button } from "@/components/ui/button";
 import { ImageLightboxDialog } from "@/features/tickets/components/chat/image-lightbox-dialog";
 import { getAttachmentUrl, getFileExtension, isImageAttachment } from "@/utils/attachment";
 
@@ -19,11 +19,11 @@ export function AttachmentPreview({ fileName, className = "" }: AttachmentPrevie
   const url = getAttachmentUrl(fileName);
 
   const getFileIcon = () => {
-    if (isImage) return <ImageIcon className="h-4 w-4 text-blue-500" />;
+    if (isImage) return <ImageIcon className="text-info-text h-4 w-4" />;
     if (ext === "XLS" || ext === "XLSX" || ext === "CSV") {
-      return <FileSpreadsheet className="h-4 w-4 text-emerald-500" />;
+      return <FileSpreadsheet className="text-success-text h-4 w-4" />;
     }
-    return <FileText className="h-4 w-4 text-primary" />;
+    return <FileText className="text-primary-text h-4 w-4" />;
   };
 
   return (
@@ -31,52 +31,45 @@ export function AttachmentPreview({ fileName, className = "" }: AttachmentPrevie
       {/* If Image: Compact thumbnail preview with click-to-view and download */}
       {isImage ? (
         <div className="space-y-1">
-          <div className="relative group/image overflow-hidden rounded-lg border border-border/80 bg-background/80 max-w-[200px] sm:max-w-[220px] shadow-2xs">
+          <div className="group/image border-border bg-background/90 relative max-w-[200px] overflow-hidden rounded-lg border shadow-xs sm:max-w-[220px]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={url}
               alt={fileName}
-              className="h-28 sm:h-32 w-full object-cover transition-transform duration-300 group-hover/image:scale-105 cursor-pointer"
+              className="h-28 w-full cursor-pointer object-cover transition-transform duration-300 group-hover/image:scale-105 sm:h-32"
               onClick={() => setLightboxOpen(true)}
               loading="lazy"
             />
 
             {/* Hover Action Overlay */}
-            <div className="absolute inset-0 bg-background/70 backdrop-blur-2xs opacity-0 group-hover/image:opacity-100 transition-opacity flex items-center justify-center gap-1.5 p-1.5 pointer-events-none group-hover/image:pointer-events-auto">
+            <div className="bg-background/90 pointer-events-none absolute inset-0 flex items-center justify-center gap-1.5 p-1.5 opacity-0 backdrop-blur-sm transition-opacity group-hover/image:pointer-events-auto group-hover/image:opacity-100">
               <Button
                 type="button"
-                size="sm"
+                size="xs"
                 variant="secondary"
                 onClick={() => setLightboxOpen(true)}
-                className="h-7 px-2 text-[11px] gap-1 shadow-sm rounded-md"
+                startIcon={<Eye className="size-3" />}
               >
-                <Eye className="h-3 w-3" />
-                <span>نمایش</span>
+                نمایش
               </Button>
 
-              <Button
-                asChild
-                size="sm"
-                variant="default"
-                className="h-7 px-2 text-[11px] gap-1 shadow-sm rounded-md"
-              >
+              <Button asChild size="xs" startIcon={<Download className="size-3" />}>
                 <a href={url} download={fileName} target="_blank" rel="noreferrer">
-                  <Download className="h-3 w-3" />
-                  <span>دانلود</span>
+                  دانلود
                 </a>
               </Button>
             </div>
           </div>
 
           {/* Compact Caption */}
-          <div className="flex items-center justify-between gap-1.5 max-w-[200px] sm:max-w-[220px] text-[10px] text-muted-foreground font-mono">
-            <span className="truncate max-w-[120px]">{fileName}</span>
+          <div className="text-2xs text-foreground-muted flex max-w-[200px] items-center justify-between gap-1.5 font-mono sm:max-w-[220px]">
+            <span className="max-w-[120px] truncate">{fileName}</span>
             <a
               href={url}
               download={fileName}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-0.5 text-primary hover:underline shrink-0"
+              className="text-primary-text inline-flex shrink-0 items-center gap-0.5 hover:underline"
             >
               <Download className="h-2.5 w-2.5" />
               <span>دانلود</span>
@@ -93,23 +86,26 @@ export function AttachmentPreview({ fileName, className = "" }: AttachmentPrevie
         </div>
       ) : (
         /* If Document / File: Sleek File Card with Direct Download */
-        <div className="inline-flex items-center justify-between gap-3 rounded-xl border border-border/80 bg-background/90 p-2.5 sm:p-3 text-xs font-mono max-w-md transition-all hover:border-primary/50 shadow-2xs">
+        <div className="nv-lift border-border bg-background/90 hover:border-primary-border inline-flex max-w-md items-center justify-between gap-3 rounded-lg border p-2.5 font-mono text-xs shadow-xs transition-all sm:p-3">
           <div className="flex items-center gap-2.5 truncate">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted shrink-0">
+            <div className="bg-surface-sunken flex h-8 w-8 shrink-0 items-center justify-center rounded-lg">
               {getFileIcon()}
             </div>
             <div className="flex flex-col truncate">
-              <span className="truncate font-semibold text-foreground">{fileName}</span>
-              <span className="text-[10px] text-muted-foreground">
-                فایل {ext || "ضمیمه"}
-              </span>
+              <span className="text-foreground truncate font-semibold">{fileName}</span>
+              <span className="text-2xs text-foreground-muted">فایل {ext || "ضمیمه"}</span>
             </div>
           </div>
 
-          <Button asChild size="sm" variant="outline" className="gap-1.5 text-xs shrink-0 h-8">
+          <Button
+            asChild
+            size="sm"
+            variant="outline"
+            className="shrink-0"
+            startIcon={<Download className="size-3.5" />}
+          >
             <a href={url} download={fileName} target="_blank" rel="noreferrer">
-              <Download className="h-3.5 w-3.5" />
-              <span>دانلود</span>
+              دانلود
             </a>
           </Button>
         </div>

@@ -1,20 +1,19 @@
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Card, CardContent, CardHeader, Skeleton } from "@darkalpha/nova-ui";
 
 export default function DashboardLoading() {
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto flex flex-col justify-between">
-      <main className="container mx-auto px-4 py-8 max-w-7xl space-y-8">
+    <div className="flex min-h-0 flex-1 flex-col justify-between overflow-y-auto">
+      <main className="mx-auto w-full max-w-7xl space-y-8 px-4 py-8">
         {/* Welcome Banner Skeleton */}
-        <div className="rounded-2xl border border-border/80 bg-card p-6 sm:p-8 space-y-4">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div className="border-border bg-surface space-y-4 rounded-lg border p-6 sm:p-8">
+          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div className="space-y-2">
               <Skeleton className="h-8 w-64 rounded-lg" />
               <Skeleton className="h-4 w-40 rounded-md" />
             </div>
             <div className="flex items-center gap-3">
-              <Skeleton className="h-10 w-32 rounded-xl" />
-              <Skeleton className="h-10 w-36 rounded-xl" />
+              <Skeleton className="h-10 w-32 rounded-lg" />
+              <Skeleton className="h-10 w-36 rounded-lg" />
             </div>
           </div>
         </div>
@@ -22,7 +21,7 @@ export default function DashboardLoading() {
         {/* KPI Cards Skeleton Grid */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[1, 2, 3, 4].map((i) => (
-            <Card key={i} className="shadow-2xs">
+            <Card key={i}>
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <Skeleton className="h-4 w-24 rounded" />
                 <Skeleton className="h-8 w-8 rounded-lg" />
@@ -42,19 +41,19 @@ export default function DashboardLoading() {
             <Skeleton className="h-4 w-20 rounded" />
           </div>
 
-          <div className="rounded-xl border bg-card p-4 space-y-3">
+          <div className="border-border bg-surface space-y-3 rounded-lg border p-4">
             {[1, 2, 3, 4, 5].map((row) => (
               <div
                 key={row}
-                className="flex items-center justify-between py-3 border-b border-border/50 last:border-0"
+                className="border-border flex items-center justify-between border-b py-3 last:border-0"
               >
                 <div className="flex items-center gap-3">
                   <Skeleton className="h-5 w-12 rounded" />
-                  <Skeleton className="h-5 w-48 sm:w-64 rounded" />
+                  <Skeleton className="h-5 w-48 rounded sm:w-64" />
                 </div>
                 <div className="flex items-center gap-3">
                   <Skeleton className="h-5 w-20 rounded-full" />
-                  <Skeleton className="h-4 w-24 rounded hidden sm:block" />
+                  <Skeleton className="hidden h-4 w-24 rounded sm:block" />
                 </div>
               </div>
             ))}

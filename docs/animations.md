@@ -1,178 +1,52 @@
-# Animations & Motion Plugin
+# Animations
 
-This addon adds Motion (formerly Framer Motion) integration with pre-built animation presets and variants.
+Motion in this app is **interaction-only**: things move when the user focuses, hovers, presses,
+switches a tab or gets feedback on an action. Content does **not** animate in on page load or
+scroll (no `Reveal`, staggered lists, count-ups or ambient loops).
 
-## Features
+Everything comes from **Nova UI** (`@darkalpha/nova-ui`), so it uses the Kaveh theme's motion
+tokens (`--nv-duration-*`, `--nv-ease-*`) and collapses under `prefers-reduced-motion`.
 
-- **Pre-built variants** for common animations (fade, slide, scale, stagger)
-- **Entrance animations** for elements entering the viewport
-- **Exit animations** for smooth transitions
-- **Container animations** for staggering child elements
-- **Modal and dialog animations**
-- **Page transition animations**
-- **Loading and spinner animations**
+## Focus
 
-## Usage
+`src/styles/globals.css` gives every `:focus-visible` element inside the theme Nova's focus ring
+with the `nv-focus-in` animation: the ring settles in from a wider offset instead of snapping on.
+Nova controls (buttons, inputs, selects, tabs…) already do this themselves.
 
-### Basic Fade Animation
+## Hover and press: Nova interaction classes
 
-```tsx
-import { motion } from "motion/react";
-import { fadeInVariants } from "@/lib/animations";
+| Class | Effect | Used on |
+| --- | --- | --- |
+| `nv-lift` | Lifts with a soft shadow on hover / focus-within | KPI cards, login feature cards, attachment cards |
+| `nv-press` | Squashes slightly while pressed | Ticket cards, header nav pills, mobile nav links, status tabs |
+| `nv-grow` | Scales up a touch on hover | Header logo icon |
+| `nv-underline` | Underline grows from the start edge (RTL-aware) | Ticket subject links, notification links |
+| `nv-glow` | Primary glow on hover / focus | Available for featured actions |
 
-export function FadingElement() {
-  return (
-    <motion.div
-      variants={fadeInVariants}
-      initial="hidden"
-      animate="visible"
-      exit="exit"
-    >
-      Content fades in
-    </motion.div>
-  );
-}
-```
+Plain hover color changes use `transition-colors`. Nova `Button` / `IconButton` handle hover and
+press themselves; add `ripple` for an ink ripple on a screen's primary submit (login, new ticket).
 
-### Slide Up Animation
+## Tab change
 
-```tsx
-import { motion } from "motion/react";
-import { slideInUpVariants } from "@/lib/animations";
+Nova `Tabs` slide the active indicator to the new tab and fade the new `TabsContent` in. For that
+to show, the tabs must stay mounted: on the tickets page `TicketStatusTabs` sits **outside** the
+keyed `Suspense` that reloads the results, updates its selection immediately and pushes the URL in
+a transition. The results block then fades in (`animate-nv-fade-in`) when new data arrives.
 
-export function SlidingCard() {
-  return (
-    <motion.div
-      variants={slideInUpVariants}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true }}
-    >
-      Card slides up into view
-    </motion.div>
-  );
-}
-```
+## Feedback
 
-### Staggered List Animation
+| Class | Where |
+| --- | --- |
+| `animate-nv-shake` | Error alerts on login and ticket creation |
+| `animate-nv-bounce-in` | Success alerts, the rating thank-you card |
+| `animate-nv-pop-in` | Theme toggle icon swap (with a changing `key`) |
+| `animate-nv-slide-down` / `animate-nv-slide-up` | Live-reply toast, offline bar, PWA install banner |
 
-```tsx
-import { motion } from "motion/react";
-import { listContainerVariants, listItemVariants } from "@/lib/animations";
+Dialogs, sheets, popovers, selects, toasts, pulsing status badges, skeleton shimmer and
+`KavehLoader` animate themselves; don't add classes to them.
 
-export function AnimatedList() {
-  return (
-    <motion.ul
-      variants={listContainerVariants}
-      initial="hidden"
-      animate="visible"
-    >
-      {items.map((item) => (
-        <motion.li
-          key={item.id}
-          variants={listItemVariants}
-        >
-          {item.name}
-        </motion.li>
-      ))}
-    </motion.ul>
-  );
-}
-```
+## Guidelines
 
-### Modal Animation
-
-```tsx
-import { motion, AnimatePresence } from "motion/react";
-import { modalBackdropVariants, modalContentVariants } from "@/lib/animations";
-
-export function Modal({ isOpen, onClose }) {
-  return (
-    <AnimatePresence>
-      {isOpen && (
-        <>
-          <motion.div
-            variants={modalBackdropVariants}
-            initial="hidden"
-            animate="visible"
-            exit="exit"
-            onClick={onClose}
-            className="fixed inset-0 bg-black/50"
-          />
-          <motion.div
-            variants={modalContentVariants}
-            initial="hidden"
-            animate="visible"
-            exit="exit"
-            className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white p-6 rounded-lg"
-          >
-            Modal Content
-          </motion.div>
-        </>
-      )}
-    </AnimatePresence>
-  );
-}
-```
-
-## Available Variants
-
-### Fade Animations
-- `fadeInVariants` — Simple fade in/out
-- `fadeInUpVariants` — Fade in from below
-- `fadeInDownVariants` — Fade in from above
-- `fadeInLeftVariants` — Fade in from left
-- `fadeInRightVariants` — Fade in from right
-
-### Slide Animations
-- `slideInUpVariants` — Slide up into view
-- `slideInDownVariants` — Slide down into view
-- `slideInLeftVariants` — Slide in from left
-- `slideInRightVariants` — Slide in from right
-
-### Scale Animations
-- `scaleInVariants` — Scale up animation
-
-### Container Animations
-- `containerVariants` — Stagger children animations
-- `listContainerVariants` — List stagger
-- `listItemVariants` — List item fade+slide
-
-### Dialog/Modal
-- `modalBackdropVariants` — Backdrop fade
-- `modalContentVariants` — Modal content scale + fade
-
-### Page Transitions
-- `pageEnterVariants` — Page fade in
-
-### Loading States
-- `pulseVariants` — Pulsing opacity
-- `rotateVariants` — Continuous rotation for spinners
-
-## Best Practices
-
-1. **Use `whileInView`** for animations triggered on scroll:
-   ```tsx
-   <motion.div variants={fadeInUp} initial="hidden" whileInView="visible" />
-   ```
-
-2. **Combine with `AnimatePresence`** for exit animations
-3. **Use `staggerChildren`** for coordinated animations
-4. **Keep durations consistent** (200-400ms) for snappy UX
-5. **Test with `prefers-reduced-motion`** for accessibility
-
-## Disable Animations for Accessibility
-
-Respect user preferences:
-
-```tsx
-const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-const variants = prefersReducedMotion ? { hidden: {}, visible: {} } : fadeInVariants;
-```
-
-## Resources
-
-- [Motion Documentation](https://motion.dev/)
-- [Motion Component API](https://motion.dev/docs/react-motion-component)
-- [Variants & Transitions](https://motion.dev/docs/react-transitions)
+1. Animate in response to the user, not on arrival.
+2. Prefer a Nova interaction class over hand-written `transition`/`hover:translate` utilities.
+3. Keep it to one effect per element (lift *or* grow *or* glow).

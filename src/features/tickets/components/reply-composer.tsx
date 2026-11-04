@@ -1,13 +1,21 @@
 "use client";
 
-import { AlertCircle, CheckCircle2, Paperclip, Send, X } from "lucide-react";
+import { Alert, Button, Chip, Textarea } from "@darkalpha/nova-ui";
+import { Paperclip, Send } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type ChangeEvent, type FormEvent, useActionState, useEffect, useRef, useState } from "react";
+import {
+  type ChangeEvent,
+  type FormEvent,
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
-import { Spinner } from "@/components/common/spinner";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { type ActionResult, replyTicketAction } from "@/features/tickets/actions/reply-ticket-action";
+import {
+  type ActionResult,
+  replyTicketAction,
+} from "@/features/tickets/actions/reply-ticket-action";
 import { formatFileSize, MAX_ATTACHMENT_SIZE, MAX_ATTACHMENT_SIZE_MB } from "@/utils/attachment";
 
 interface ReplyComposerProps {
@@ -82,17 +90,15 @@ export function ReplyComposer({ ticketId, disabled = false }: ReplyComposerProps
 
   if (disabled) {
     return (
-      <div className="rounded-xl border border-border/80 bg-muted/30 p-5 text-center text-sm text-muted-foreground">
+      <div className="border-border bg-surface-sunken text-foreground-muted rounded-lg border p-5 text-center text-sm">
         {t("ticketClosedNotice")}
       </div>
     );
   }
 
   return (
-    <div className="rounded-xl border bg-card p-5 shadow-2xs">
-      <h3 className="mb-3 text-sm font-semibold text-foreground">
-        {t("sendReply")}
-      </h3>
+    <div className="border-border bg-surface rounded-lg border p-5 shadow-xs">
+      <h3 className="text-foreground mb-3 text-sm font-semibold">{t("sendReply")}</h3>
 
       <form ref={formRef} action={formAction} onSubmit={handleSubmit} className="space-y-4">
         <div>
@@ -125,69 +131,35 @@ export function ReplyComposer({ ticketId, disabled = false }: ReplyComposerProps
               size="sm"
               onClick={() => fileInputRef.current?.click()}
               disabled={isLocked}
-              className="gap-2 text-xs"
+              startIcon={<Paperclip className="size-3.5" />}
             >
-              <Paperclip className="h-3.5 w-3.5" />
-              <span>
-                {selectedFile ? t("changeFile") : t("attachFile")} (حداکثر ۵ مگابایت)
-              </span>
+              {selectedFile ? t("changeFile") : t("attachFile")} (حداکثر ۵ مگابایت)
             </Button>
 
             {selectedFile ? (
-              <div className="inline-flex items-center gap-2 rounded-md border border-border bg-muted/50 px-2.5 py-1 text-xs font-mono text-foreground">
-                <span className="truncate max-w-[200px]">{selectedFile.name}</span>
-                <span className="text-muted-foreground text-[11px]">
-                  ({formatFileSize(selectedFile.size)})
-                </span>
-                <button
-                  type="button"
-                  onClick={removeSelectedFile}
-                  className="text-muted-foreground hover:text-destructive transition-colors"
-                  title="حذف فایل"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              </div>
+              <Chip onRemove={removeSelectedFile} removeLabel="حذف فایل" className="font-mono">
+                {selectedFile.name} ({formatFileSize(selectedFile.size)})
+              </Chip>
             ) : null}
           </div>
 
-          {fileError ? (
-            <div className="flex items-center gap-2 rounded-lg border border-destructive/20 bg-destructive/10 p-2.5 text-xs text-destructive font-medium animate-in fade-in duration-200">
-              <AlertCircle className="h-4 w-4 shrink-0" />
-              <span>{fileError}</span>
-            </div>
-          ) : null}
+          {fileError ? <Alert variant="danger">{fileError}</Alert> : null}
         </div>
 
         {/* State feedback */}
-        {state.error ? (
-          <div className="flex items-center gap-2 rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-xs text-destructive">
-            <AlertCircle className="h-4 w-4 shrink-0" />
-            <span>{state.error}</span>
-          </div>
-        ) : null}
+        {state.error ? <Alert variant="danger">{state.error}</Alert> : null}
 
-        {state.success ? (
-          <div className="flex items-center gap-2 rounded-lg border border-emerald-500/20 bg-emerald-500/10 p-3 text-xs text-emerald-700 dark:text-emerald-300">
-            <CheckCircle2 className="h-4 w-4 shrink-0" />
-            <span>{t("sendReply")}</span>
-          </div>
-        ) : null}
+        {state.success ? <Alert variant="success">{t("sendReply")}</Alert> : null}
 
         {/* Submit button */}
         <div className="flex justify-end">
-          <Button type="submit" disabled={isLocked} className="gap-2 shadow-xs">
-            {isLocked ? (
-              <>
-                <Spinner className="h-4 w-4" />
-                <span>{t("sendingReply")}</span>
-              </>
-            ) : (
-              <>
-                <Send className="h-4 w-4" />
-                <span>{t("sendReply")}</span>
-              </>
-            )}
+          <Button
+            type="submit"
+            loading={isLocked}
+            loadingText={t("sendingReply")}
+            startIcon={<Send className="size-4" />}
+          >
+            {t("sendReply")}
           </Button>
         </div>
       </form>

@@ -1,14 +1,13 @@
 "use client";
 
-import { AlertCircle, CheckCircle2, Send } from "lucide-react";
+import { Alert, Button, FormField, Input, Textarea } from "@darkalpha/nova-ui";
+import { Send } from "lucide-react";
 import { type FormEvent, useActionState, useEffect, useRef, useState } from "react";
 
-import { Spinner } from "@/components/common/spinner";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { type ActionResult, createTicketAction } from "@/features/tickets/actions/create-ticket-action";
+import {
+  type ActionResult,
+  createTicketAction,
+} from "@/features/tickets/actions/create-ticket-action";
 import { TicketFilePicker } from "@/features/tickets/components/form/ticket-file-picker";
 import { TicketGroupSelect } from "@/features/tickets/components/form/ticket-group-select";
 import { useRouter } from "@/i18n/navigation";
@@ -50,81 +49,48 @@ export function TicketCreateForm({ ticketGroups }: TicketCreateFormProps) {
 
   return (
     <form action={formAction} onSubmit={handleSubmit} className="space-y-6">
-      {/* Category Group Selector */}
       <TicketGroupSelect ticketGroups={ticketGroups} disabled={isLocked} />
 
-      {/* Subject */}
-      <div className="space-y-2">
-        <Label htmlFor="TicketSubject" className="text-sm font-semibold">
-          موضوع تیکت <span className="text-destructive">*</span>
-        </Label>
-        <Input
-          id="TicketSubject"
-          name="TicketSubject"
-          type="text"
-          required
-          placeholder="عنوان خلاصه مشکل یا درخواست..."
-          disabled={isLocked}
-        />
-      </div>
+      <FormField id="TicketSubject" label="موضوع تیکت" required disabled={isLocked}>
+        <Input name="TicketSubject" type="text" placeholder="عنوان خلاصه مشکل یا درخواست..." />
+      </FormField>
 
-      {/* Description */}
-      <div className="space-y-2">
-        <Label htmlFor="TicketDescription" className="text-sm font-semibold">
-          شرح کامل تیکت <span className="text-destructive">*</span>
-        </Label>
+      <FormField id="TicketDescription" label="شرح کامل تیکت" required disabled={isLocked}>
         <Textarea
-          id="TicketDescription"
           name="TicketDescription"
           rows={6}
-          required
+          autoResize
           placeholder="شرح دقیق مشکل، مراحل بروز خطا، و توضیحات تکمیلی..."
-          className="resize-y"
-          disabled={isLocked}
         />
-      </div>
+      </FormField>
 
-      {/* Attachment Upload */}
       <TicketFilePicker disabled={isLocked} onErrorChange={setHasFileError} />
 
-      {/* State Feedback */}
       {state.error ? (
-        <div className="flex items-center gap-2 rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive">
-          <AlertCircle className="h-4 w-4 shrink-0" />
-          <span>{state.error}</span>
-        </div>
+        <Alert variant="danger" className="animate-nv-shake">
+          {state.error}
+        </Alert>
       ) : null}
 
       {state.success ? (
-        <div className="flex items-center gap-2 rounded-lg border border-emerald-500/20 bg-emerald-500/10 p-3 text-sm text-emerald-700 dark:text-emerald-300">
-          <CheckCircle2 className="h-4 w-4 shrink-0" />
-          <span>تیکت با موفقیت ثبت شد! در حال انتقال به لیست تیکت‌ها...</span>
-        </div>
+        <Alert variant="success" className="animate-nv-bounce-in">
+          تیکت با موفقیت ثبت شد! در حال انتقال به لیست تیکت‌ها...
+        </Alert>
       ) : null}
 
-      {/* Actions */}
-      <div className="flex items-center justify-end gap-3 pt-4 border-t">
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => router.back()}
-          disabled={isLocked}
-        >
+      <div className="border-border flex items-center justify-end gap-3 border-t pt-4">
+        <Button type="button" variant="outline" onClick={() => router.back()} disabled={isLocked}>
           انصراف
         </Button>
 
-        <Button type="submit" disabled={isLocked} className="gap-2 shadow-xs">
-          {isLocked ? (
-            <>
-              <Spinner className="h-4 w-4" />
-              <span>{state.success ? "تیکت ثبت شد..." : "در حال ثبت تیکت..."}</span>
-            </>
-          ) : (
-            <>
-              <Send className="h-4 w-4" />
-              <span>ثبت نهایی تیکت</span>
-            </>
-          )}
+        <Button
+          type="submit"
+          ripple
+          loading={isLocked}
+          loadingText={state.success ? "تیکت ثبت شد..." : "در حال ثبت تیکت..."}
+          startIcon={<Send className="size-4" />}
+        >
+          ثبت نهایی تیکت
         </Button>
       </div>
     </form>
