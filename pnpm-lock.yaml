@@ -9,11 +9,11 @@ importers:
   .:
     dependencies:
       '@darkalpha/nova-tokens':
-        specifier: 0.3.1
-        version: 0.3.1
+        specifier: 0.3.3
+        version: 0.3.3
       '@darkalpha/nova-ui':
-        specifier: 0.3.1
-        version: 0.3.1(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react-hook-form@7.85.0(react@19.2.8))(react@19.2.8)
+        specifier: 0.3.3
+        version: 0.3.3(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react-hook-form@7.85.0(react@19.2.8))(react@19.2.8)
       '@hookform/resolvers':
         specifier: ^5.9.0
         version: 5.9.0(@standard-schema/spec@1.1.0)(react-hook-form@7.85.0(react@19.2.8))(zod@4.4.3)
@@ -179,11 +179,11 @@ packages:
     resolution: {integrity: sha512-Vj1jF3cPfxg7OAfoI7QnVKLoILlm2JF9pnVHrX8qx7AHMiYWT+NDAA7jChlNgRS4WTLc/fD1lXLmPixluj+3Gg==}
     engines: {node: '>=6.9.0'}
 
-  '@darkalpha/nova-tokens@0.3.1':
-    resolution: {integrity: sha512-3TApP4tezUj8Fl2ofkxfF9/e1970/kn+S0dB0NhQJ+zeLUij0zd1evH9bDLqBYMzcX8xlx6YUUO69gorbJfruQ==}
+  '@darkalpha/nova-tokens@0.3.3':
+    resolution: {integrity: sha512-0m9SKMqKh40u0ORrorCu4JiuoZlX5PNy4qoDMyH3AEwbFE/1fKXWPKDaQnp3FkSMvip1skwnKv3we4kCZac4jQ==}
 
-  '@darkalpha/nova-ui@0.3.1':
-    resolution: {integrity: sha512-+2bKSnmXBBicwxSH+OCsyZg5YNa6oD7+qteJMfhKt+LbUSuF5SR51EdhkBJmcm//ojPDePUZY0xxBEQEPJ0LzQ==}
+  '@darkalpha/nova-ui@0.3.3':
+    resolution: {integrity: sha512-Iv1IhqU4kdHzqXPM9nq4M0cYKDoaCSrACX2iGmE0W6KFqqT4NzGfZKIhPVe3dvkxXn9acrDPTqj0bYpK9qCKag==}
     peerDependencies:
       react: ^18.2.0 || ^19.0.0
       react-dom: ^18.2.0 || ^19.0.0
@@ -3462,11 +3462,11 @@ snapshots:
       '@babel/helper-string-parser': 7.29.7
       '@babel/helper-validator-identifier': 7.29.7
 
-  '@darkalpha/nova-tokens@0.3.1': {}
+  '@darkalpha/nova-tokens@0.3.3': {}
 
-  '@darkalpha/nova-ui@0.3.1(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react-hook-form@7.85.0(react@19.2.8))(react@19.2.8)':
+  '@darkalpha/nova-ui@0.3.3(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react-hook-form@7.85.0(react@19.2.8))(react@19.2.8)':
     dependencies:
-      '@darkalpha/nova-tokens': 0.3.1
+      '@darkalpha/nova-tokens': 0.3.3
       class-variance-authority: 0.7.1
       clsx: 2.1.1
       cmdk: 1.1.1(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)

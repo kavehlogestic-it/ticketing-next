@@ -49,7 +49,7 @@ export function LoginHeroShowcase() {
             سامانه مدیریت <GradientText>تیکت</GradientText> و پشتیبانی
           </h1>
         </div>
-        <HorizonDivider drop length="8rem" />
+        <HorizonDivider length="8rem" />
         <p className="text-foreground-secondary sm:text-md max-w-xl text-sm leading-relaxed">
           درگاه یکپارچه ثبت درخواست‌ها، پیگیری مشکلات فنی و ارتباط مستقیم میان کاربران و تیم
           کارشناسان پشتیبانی
