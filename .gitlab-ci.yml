@@ -4,48 +4,22 @@ stages:
 deploy:
   stage: deploy
 
+  # Only main is deployed; pushing any other branch does nothing.
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+
+  # One deployment at a time.
+  resource_group: ticketing-next
+
   tags:
     - SRV-Webserver
 
   variables:
     DEPLOY_DIR: "D:\\ticketing-next"
+    SERVICE_NAME: "ticket-next"
+    # Optional: the site's address on the server, for example http://localhost:3000/
+    # When set, the deployment is undone if the site doesn't answer there.
+    HEALTH_URL: ""
 
   script:
-    - Set-Location "$env:CI_PROJECT_DIR"
-
-    - Write-Host "Installing dependencies..."
-    - npm install --force
-
-    - Write-Host "Building Next.js..."
-    - npm run build
-
-    - Write-Host "Stopping ticket-next..."
-    - Stop-Service -Name "ticket-next" -Force
-    - Start-Sleep -Seconds 5
-
-    - Write-Host "Preparing deployment directory..."
-    - |
-      $nextDir = Join-Path $env:DEPLOY_DIR ".next"
-
-      if (Test-Path -LiteralPath $nextDir) {
-          Remove-Item -LiteralPath $nextDir -Recurse -Force -ErrorAction Stop
-      }
-
-      New-Item -ItemType Directory -Path $env:DEPLOY_DIR -Force | Out-Null
-
-    - Write-Host "Copying .next..."
-    - Copy-Item "$env:CI_PROJECT_DIR\.next" "$env:DEPLOY_DIR" -Recurse -Force
-
-    - Write-Host "Copying public..."
-    - |
-      $publicDir = Join-Path $env:CI_PROJECT_DIR "public"
-
-      if (Test-Path -LiteralPath $publicDir) {
-          New-Item -ItemType Directory -Path "$env:DEPLOY_DIR\public" -Force | Out-Null
-          Copy-Item "$publicDir\*" "$env:DEPLOY_DIR\public" -Recurse -Force
-      }
-
-    - Write-Host "Starting ticket-next..."
-    - Start-Service -Name "ticket-next"
-
-    - Write-Host "Deployment completed successfully."
+    - .\scripts\deploy.ps1
