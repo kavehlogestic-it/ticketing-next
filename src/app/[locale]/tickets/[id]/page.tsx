@@ -11,6 +11,7 @@ import { MobileTicketInfoButton } from "@/features/tickets/components/chat/mobil
 import { TicketChatThread } from "@/features/tickets/components/chat/ticket-chat-thread";
 import { TicketInfoPanel } from "@/features/tickets/components/chat/ticket-info-panel";
 import { CloseTicketDialog } from "@/features/tickets/components/close-ticket-dialog";
+import { LiveRefresh } from "@/features/tickets/components/live-refresh";
 import { TicketStatusBadge } from "@/features/tickets/components/ticket-status-badge";
 import { Link, redirect } from "@/i18n/navigation";
 import { ApiError } from "@/lib/api/types";
@@ -64,6 +65,7 @@ async function TicketDetailContent({ params }: TicketDetailPageProps) {
 
   return (
     <div className="bg-background flex h-full min-h-0 flex-1 flex-col overflow-hidden">
+      <LiveRefresh ticketId={ticket.ticketId} />
       {/* Pinned Sticky Ticket Header */}
       <header className="border-border bg-surface relative z-10 shrink-0 border-b px-4 py-3 shadow-xs sm:px-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

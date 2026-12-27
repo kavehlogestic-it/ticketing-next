@@ -38,6 +38,15 @@ export function ChangeStatusDialog({ ticketId, currentStatus }: ChangeStatusDial
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const handleOpenChange = (next: boolean) => {
+    if (next) {
+      // The status may have changed since this page was opened.
+      setStatus(currentStatus || "در حال انجام");
+      setError(null);
+    }
+    setOpen(next);
+  };
+
   const handleSubmit = async () => {
     setLoading(true);
     setError(null);
@@ -56,7 +65,7 @@ export function ChangeStatusDialog({ ticketId, currentStatus }: ChangeStatusDial
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" startIcon={<RefreshCw className="size-3.5" />}>
           {t("changeStatusTitle")}

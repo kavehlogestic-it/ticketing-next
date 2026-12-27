@@ -8,7 +8,7 @@ vi.mock("@/lib/realtime/ticket-hub", () => ({ subscribeToTicketEvents: vi.fn() }
 const unsubscribe = vi.fn();
 const refresh = vi.fn();
 let page: EventTarget & { hidden: boolean };
-let ticketChanges: () => void;
+let ticketChanges: (ticketId?: number) => void;
 let status: (status: "connecting" | "connected" | "reconnecting" | "disconnected") => void;
 let stop: () => void;
 
@@ -23,7 +23,7 @@ beforeEach(() => {
   page = Object.assign(new EventTarget(), { hidden: false });
   vi.stubGlobal("document", page);
   vi.mocked(subscribeToTicketEvents).mockImplementation((onEvent, onStatus) => {
-    ticketChanges = () => onEvent({} as Parameters<typeof onEvent>[0]);
+    ticketChanges = (ticketId = 1) => onEvent({ ticketId } as Parameters<typeof onEvent>[0]);
     status = onStatus!;
     return unsubscribe;
   });
@@ -44,6 +44,18 @@ it("refreshes once for changes that arrive together", () => {
   ticketChanges();
   vi.advanceTimersByTime(REFRESH_DELAY_MS);
   expect(refresh).toHaveBeenCalledTimes(2);
+});
+
+it("can watch a single ticket", () => {
+  stop();
+  stop = watchTickets(refresh, 7);
+  ticketChanges(8);
+  vi.advanceTimersByTime(REFRESH_DELAY_MS);
+  expect(refresh).not.toHaveBeenCalled();
+
+  ticketChanges(7);
+  vi.advanceTimersByTime(REFRESH_DELAY_MS);
+  expect(refresh).toHaveBeenCalledTimes(1);
 });
 
 it("waits until a hidden tab is shown again", () => {
