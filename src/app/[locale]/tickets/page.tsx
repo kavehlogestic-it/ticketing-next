@@ -4,10 +4,11 @@ import { getLocale } from "next-intl/server";
 import { type ReactNode, Suspense } from "react";
 
 import { TicketsListSkeleton } from "@/app/[locale]/tickets/loading";
-import { getCachedTickets, getCachedUserGroups } from "@/cache";
+import { getCachedUserGroups } from "@/cache";
 import { EmptyState } from "@/components/common/empty-state";
 import { AppFooter } from "@/components/layout/app-footer";
 import { TicketStatusTabs } from "@/features/tickets/components/filters/ticket-status-tabs";
+import { LiveRefresh } from "@/features/tickets/components/live-refresh";
 import { TicketCard } from "@/features/tickets/components/ticket-card";
 import { TicketFilters } from "@/features/tickets/components/ticket-filters";
 import { TicketTable } from "@/features/tickets/components/ticket-table";
@@ -15,6 +16,7 @@ import { Link, redirect } from "@/i18n/navigation";
 import { isResponder, isTicketIssuer } from "@/lib/auth/permissions";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getAccessToken } from "@/lib/auth/token-store";
+import { getTickets } from "@/services/ticket-service";
 import type { PaginatedTickets, UserGroup } from "@/types/ticket";
 import { parsePositiveInt } from "@/utils/number";
 
@@ -54,7 +56,7 @@ async function TicketsContent({ searchParams }: TicketsContentProps) {
 
   try {
     const [ticketsResult, groupsResult] = await Promise.allSettled([
-      getCachedTickets(
+      getTickets(
         {
           page,
           pageSize,
@@ -166,6 +168,7 @@ export default async function TicketsPage({ searchParams }: TicketsPageProps) {
   return (
     <div className="flex min-h-0 flex-1 flex-col justify-between overflow-y-auto">
       <main className="mx-auto w-full max-w-7xl space-y-6 px-4 py-8">
+        <LiveRefresh />
         {/* Header and status tabs stay mounted across filter changes; only the results reload. */}
         <Suspense fallback={<TicketsHeader />}>
           <TicketsHeaderForUser />

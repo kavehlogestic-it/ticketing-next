@@ -122,11 +122,16 @@ function acquire(): () => void {
 }
 
 /** Events for every ticket the signed-in user may see. */
-export function subscribeToTicketEvents(onEvent: (event: TicketEvent) => void): () => void {
+export function subscribeToTicketEvents(
+  onEvent: (event: TicketEvent) => void,
+  onStatus?: (status: HubStatus) => void,
+): () => void {
   eventListeners.add(onEvent);
+  if (onStatus) statusListeners.add(onStatus);
   const release = acquire();
   return () => {
     eventListeners.delete(onEvent);
+    if (onStatus) statusListeners.delete(onStatus);
     release();
   };
 }

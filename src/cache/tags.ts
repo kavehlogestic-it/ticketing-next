@@ -4,7 +4,6 @@
 export const CACHE_TAGS = {
   USER: (id: string | number) => `user:${id}`,
   CURRENT_USER: "user:current",
-  TICKETS: "tickets:list",
   TICKET_DETAIL: (id: string | number) => `ticket:${id}`,
   TICKET_GROUPS: "groups:ticket",
   USER_GROUPS: "groups:user",
