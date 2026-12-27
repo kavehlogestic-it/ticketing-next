@@ -6,10 +6,9 @@ import { CACHE_TAGS } from "@/cache/tags";
 import {
   getTicketById as fetchTicketById,
   getTicketGroups as fetchTicketGroups,
-  getTickets as fetchTickets,
   getUserGroups as fetchUserGroups,
 } from "@/services";
-import type { PaginatedTickets, TicketDetail, TicketFilterParams, TicketGroup, UserGroup } from "@/types/ticket";
+import type { TicketDetail, TicketGroup, UserGroup } from "@/types/ticket";
 
 /**
  * Data-level caching for ticket groups using Cache Components
@@ -36,14 +35,4 @@ export async function getCachedUserGroups(token?: string | null): Promise<UserGr
  */
 export async function getCachedTicketById(id: number | string, token?: string | null): Promise<TicketDetail> {
   return fetchTicketById(id, token);
-}
-
-/**
- * Data-level caching for ticket lists using Cache Components
- */
-export async function getCachedTickets(params: TicketFilterParams = {}, token?: string | null): Promise<PaginatedTickets> {
-  "use cache";
-  cacheLife("seconds");
-  cacheTag(CACHE_TAGS.TICKETS);
-  return fetchTickets(params, token);
 }

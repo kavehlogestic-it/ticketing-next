@@ -2,15 +2,15 @@ import { getLocale } from "next-intl/server";
 import { Suspense } from "react";
 
 import DashboardLoading from "@/app/[locale]/dashboard/loading";
-import { getCachedTickets } from "@/cache";
 import { AppFooter } from "@/components/layout/app-footer";
 import { ResponderDashboard } from "@/features/dashboard/components/responder-dashboard";
 import { UserDashboard } from "@/features/dashboard/components/user-dashboard";
+import { LiveRefresh } from "@/features/tickets/components/live-refresh";
 import { redirect } from "@/i18n/navigation";
 import { isResponder } from "@/lib/auth/permissions";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getAccessToken } from "@/lib/auth/token-store";
-import { getTicketStats } from "@/services/ticket-service";
+import { getTickets, getTicketStats } from "@/services/ticket-service";
 
 const PENDING = "در انتظار بررسی";
 const UNDER_REVIEW = "در حال بررسی";
@@ -27,10 +27,10 @@ async function DashboardContent() {
 
   const responder = isResponder(user);
   const byStatus = (status: string, pageSize: number) =>
-    responder ? getCachedTickets({ status, pageSize }, token) : null;
+    responder ? getTickets({ status, pageSize }, token) : null;
 
   const [ticketsData, stats, pending, underReview] = await Promise.all([
-    getCachedTickets({ page: 1, pageSize: 8 }, token),
+    getTickets({ page: 1, pageSize: 8 }, token),
     getTicketStats(token),
     byStatus(PENDING, 5),
     byStatus(UNDER_REVIEW, 5),
@@ -65,6 +65,7 @@ export default function DashboardPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col justify-between overflow-y-auto">
       <main className="mx-auto w-full max-w-7xl px-4 py-8">
+        <LiveRefresh />
         <Suspense fallback={<DashboardLoading />}>
           <DashboardContent />
         </Suspense>

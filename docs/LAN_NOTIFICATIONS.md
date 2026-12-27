@@ -10,6 +10,7 @@ browser --/ticketHub--> Next.js (proxy) --> backend TicketHub (SignalR)
 - The backend puts each connection in one group: its department's agents, or its user group. It sends an
   event only to the groups that may see the ticket.
 - `NotificationProvider` turns events into the bell, toast, sound and desktop alert, and skips your own actions.
+- `LiveRefresh` reloads the dashboard and the ticket list when a ticket changes, and after a lost connection returns.
 - Opening a ticket joins that ticket's room, which delivers new replies to the chat.
 
 | Event | Sent to |
