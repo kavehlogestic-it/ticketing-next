@@ -23,6 +23,8 @@ import type { PaginatedTickets, TicketSummary, User } from "@/types/ticket";
 interface ResponderDashboardProps {
   user: User;
   ticketsData: PaginatedTickets;
+  /** Every visible ticket, not just the ones listed here. */
+  total: number;
   openCount?: number;
   underReviewCount?: number;
   inProgressCount?: number;
@@ -33,6 +35,7 @@ interface ResponderDashboardProps {
 export function ResponderDashboard({
   user,
   ticketsData,
+  total,
   openCount = 0,
   underReviewCount = 0,
   inProgressCount = 0,
@@ -46,7 +49,7 @@ export function ResponderDashboard({
   const stats: KpiStatItem[] = [
     {
       title: t("totalTickets"),
-      value: ticketsData.total,
+      value: total,
       icon: Ticket,
       description: t("totalTicketsResponderDesc"),
       variant: "navy",
@@ -114,7 +117,7 @@ export function ResponderDashboard({
               <h2 className="text-foreground text-lg font-bold">{t("attentionRequired")}</h2>
             </div>
             <Badge variant="warning" dot pulse>
-              {t("priorityTickets", { count: attentionTickets.length })}
+              {t("priorityTickets", { count: openCount + underReviewCount })}
             </Badge>
           </div>
 

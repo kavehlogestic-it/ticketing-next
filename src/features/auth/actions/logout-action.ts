@@ -1,11 +1,8 @@
 "use server";
 
-import { getUserLocale } from "@/i18n/locale";
-import { redirect } from "@/i18n/navigation";
 import { logoutApi } from "@/services/auth-service";
 
+/** Clears the session cookies. Call signOut() from the UI, which also clears browser data. */
 export async function logoutAction(): Promise<void> {
   await logoutApi();
-  const locale = await getUserLocale();
-  redirect({ href: "/", locale });
 }

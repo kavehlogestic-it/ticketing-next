@@ -26,20 +26,8 @@ const nextConfig = {
         destination: `${backendUrl}/ticketHub/:path*`,
       },
       {
-        source: "/ticket/hub/:path*",
-        destination: `${backendUrl}/ticket/hub/:path*`,
-      },
-      {
         source: "/ticketHub",
         destination: `${backendUrl}/ticketHub`,
-      },
-      {
-        source: "/ticket/hub",
-        destination: `${backendUrl}/ticket/hub`,
-      },
-      {
-        source: "/ticketAttachments/:path*",
-        destination: `${backendUrl}/ticketAttachments/:path*`,
       },
     ];
   },

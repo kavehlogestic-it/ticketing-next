@@ -34,12 +34,10 @@ export function NotificationBell() {
   const markAllAsRead = useNotificationStore((s) => s.markAllAsRead);
   const clearAll = useNotificationStore((s) => s.clearAll);
   const updatePreferences = useNotificationStore((s) => s.updatePreferences);
-  const loadFromStorage = useNotificationStore((s) => s.loadFromStorage);
 
   useEffect(() => {
-    loadFromStorage();
     setPermission(getBrowserNotificationPermission());
-  }, [loadFromStorage]);
+  }, []);
 
   const handleRequestPermission = async () => {
     const res = await requestNotificationPermission();

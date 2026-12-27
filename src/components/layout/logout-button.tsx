@@ -5,16 +5,14 @@ import { LogOut } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useTransition } from "react";
 
-import { logoutAction } from "@/features/auth/actions/logout-action";
+import { signOut } from "@/features/auth/sign-out";
 
 export function LogoutButton() {
   const t = useTranslations("common");
   const [isPending, startTransition] = useTransition();
 
   const handleLogout = () => {
-    startTransition(async () => {
-      await logoutAction();
-    });
+    startTransition(signOut);
   };
 
   return (

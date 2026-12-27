@@ -10,14 +10,14 @@ export async function loginApi(payload: { username: string; password: string }):
   if (data?.token) {
     await setTokens({
       accessToken: data.token,
-      user: data.user,
+      expiresAt: data.expiresAt,
     });
   }
   return data;
 }
 
-export async function getMeApi(): Promise<User> {
-  return api.get<User>(API_ENDPOINTS.AUTH.ME);
+export async function getMeApi(token: string): Promise<User> {
+  return api.get<User>(API_ENDPOINTS.AUTH.ME, { token });
 }
 
 export async function logoutApi(): Promise<void> {

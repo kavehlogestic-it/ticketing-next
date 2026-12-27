@@ -6,11 +6,11 @@ import { AppFooter } from "@/components/layout/app-footer";
 import { LoginForm } from "@/features/auth/components/login-form";
 import { LoginHeroShowcase } from "@/features/auth/components/login-hero-showcase";
 import { redirect } from "@/i18n/navigation";
-import { getCurrentUser } from "@/lib/auth/session";
+import { getCurrentUserOrNull } from "@/lib/auth/session";
 
 async function AuthRedirectGuard() {
   const locale = await getLocale();
-  const user = await getCurrentUser();
+  const user = await getCurrentUserOrNull();
 
   // If user is already logged in, redirect immediately to dashboard
   if (user) {

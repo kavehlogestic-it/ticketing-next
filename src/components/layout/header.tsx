@@ -10,7 +10,7 @@ import { NotificationBell } from "@/features/notifications/components/notificati
 import { Link } from "@/i18n/navigation";
 import { getStaticMessages } from "@/i18n/request";
 import { isResponder } from "@/lib/auth/permissions";
-import { getCurrentUser } from "@/lib/auth/session";
+import { getCurrentUserOrNull } from "@/lib/auth/session";
 
 interface HeaderProps {
   locale?: string;
@@ -19,7 +19,7 @@ interface HeaderProps {
 type CommonMessages = ReturnType<typeof getStaticMessages>["common"];
 
 async function HeaderUserActions({ t }: { t: CommonMessages }) {
-  const user = await getCurrentUser();
+  const user = await getCurrentUserOrNull();
   const responder = isResponder(user);
 
   if (!user) {
@@ -74,14 +74,19 @@ async function HeaderUserActions({ t }: { t: CommonMessages }) {
 }
 
 async function HeaderNavLinks({ t }: { t: CommonMessages }) {
-  const user = await getCurrentUser();
+  const user = await getCurrentUserOrNull();
   if (!user) return null;
 
   const responder = isResponder(user);
   const items = [
     { href: "/dashboard", label: t.nav.dashboard },
     { href: "/tickets", label: t.nav.tickets },
-    ...(responder ? [{ href: "/groups", label: t.nav.groups }] : []),
+    ...(responder
+      ? [
+          { href: "/groups", label: t.nav.groups },
+          { href: "/accounts", label: t.nav.accounts },
+        ]
+      : []),
   ];
 
   return <HeaderNav items={items} />;

@@ -9,7 +9,7 @@ export interface ApiRequestConfig extends Omit<RequestInit, "method" | "body"> {
   body?: BodyInit | null;
   /** Milliseconds before the request is aborted. Defaults to API_CONFIG.timeoutMs. */
   timeoutMs?: number;
-  /** Number of retry attempts for retryable failures (network errors, 502/503/504). */
+  /** Retries for network errors and 502/503/504. Defaults to 1 for GET and 0 for writes. */
   retries?: number;
   /** Next.js fetch cache option. */
   cache?: RequestCache;
@@ -40,12 +40,4 @@ export class ApiError extends Error implements ApiErrorShape {
     this.code = code;
     this.details = details;
   }
-}
-
-export interface Paginated<T> {
-  items: T[];
-  page: number;
-  pageSize: number;
-  total: number;
-  totalPages: number;
 }

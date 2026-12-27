@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNotificationStore } from "@/features/notifications/stores/notification-store";
 import { ChatComposer } from "@/features/tickets/components/chat/chat-composer";
 import { ChatScrollArea } from "@/features/tickets/components/chat/chat-scroll-area";
-import { type SignalRStatus, subscribeToTicketSignalR } from "@/lib/realtime/signalr-ticket-hub";
+import { type HubStatus, subscribeToTicket } from "@/lib/realtime/ticket-hub";
 import type { TicketDetail, TicketReply } from "@/types/ticket";
 
 interface TicketChatThreadProps {
@@ -16,7 +16,6 @@ interface TicketChatThreadProps {
   currentUserFullName?: string;
   currentUserRoleId?: number;
   canReply: boolean;
-  token?: string | null;
 }
 
 // Window used to match a confirmed reply back to the optimistic bubble it echoes.
@@ -24,10 +23,6 @@ const OPTIMISTIC_MATCH_WINDOW_MS = 120_000;
 // Safety-net cleanup for optimistic replies that never get confirmed
 // (e.g. success fired but SignalR/revalidation never delivered the echo).
 const OPTIMISTIC_STALE_MS = 2 * 60_000;
-
-function normalizeText(text?: string | null) {
-  return (text ?? "").trim().replace(/\r\n/g, "\n");
-}
 
 /** True if `base` (a confirmed reply) looks like the server-side echo of `optimistic`. */
 function isMatchingReply(base: TicketReply, optimistic: TicketReply): boolean {
@@ -39,9 +34,7 @@ function isMatchingReply(base: TicketReply, optimistic: TicketReply): boolean {
   const normOpt = (optimistic.text ?? "").trim().replace(/\s+/g, "");
   if (normBase !== normOpt) return false;
 
-  // Avoid parsing base.replyDate since the server might return it without a timezone
-  // offset, causing huge mismatches when parsed locally. We just check if the
-  // optimistic reply was created recently.
+  // Only a recently sent reply can still be waiting for its echo.
   const optTime = new Date(optimistic.replyDate).getTime();
   if (!Number.isNaN(optTime) && Date.now() - optTime < OPTIMISTIC_MATCH_WINDOW_MS) {
     return true;
@@ -56,18 +49,16 @@ export function TicketChatThread({
   currentUserFullName = "شما",
   currentUserRoleId = 2, // TODO: replace with a named role constant/enum from the app
   canReply,
-  token,
 }: TicketChatThreadProps) {
   const [optimisticReplies, setOptimisticReplies] = useState<TicketReply[]>([]);
   const [liveReplies, setLiveReplies] = useState<TicketReply[]>([]);
-  const [status, setStatus] = useState<SignalRStatus>("connecting");
+  const [status, setStatus] = useState<HubStatus>("connecting");
 
   // Negative, ever-decreasing counter so optimistic IDs can never collide
   // with real (positive) server-issued reply IDs — unlike Date.now(), which could.
   const optimisticIdRef = useRef(0);
 
   const setActiveTicketId = useNotificationStore((s) => s.setActiveTicketId);
-  const addNotification = useNotificationStore((s) => s.addNotification);
   const preferences = useNotificationStore((s) => s.preferences);
   const updatePreferences = useNotificationStore((s) => s.updatePreferences);
   const serverReplies = ticket.replies || [];
@@ -87,58 +78,20 @@ export function TicketChatThread({
     };
   }, [ticket.ticketId, setActiveTicketId]);
 
-  // Connect purely to SignalR /ticketHub for real-time replies
-  useEffect(() => {
-    const sub = subscribeToTicketSignalR(
-      ticket.ticketId,
-      (incomingReply) => {
-        setLiveReplies((prev) => {
-          // Prevent duplicates
-          if (prev.some((r) => r.replyId === incomingReply.replyId)) {
-            return prev;
-          }
-          return [...prev, incomingReply];
-        });
-
-        // Trigger notification for replies from other users.
-        // The store plays sound and records notification history without
-        // obstructing the active chat window with a toast banner.
-        if (incomingReply.accountId !== currentUserAccountId && incomingReply.accountId !== 0) {
-          addNotification({
-            type: "ticket.reply.created",
-            title: `پاسخ جدید در تیکت #${ticket.ticketId}`,
-            message: incomingReply.text || "پیوست جدید ارسال شد",
-            ticketId: Number(ticket.ticketId),
-            actorId: incomingReply.accountId,
-            actorName: incomingReply.accountFullName || "پشتیبان",
-          });
-        }
-      },
-      token,
-      (newStatus, err) => {
-        setStatus(newStatus);
-        if (err) {
-          // Keep the raw detail in the console for developers; never render
-          // internal exception/connection text directly to end users.
-          console.error("SignalR ticket hub error:", err);
-        }
-      },
-      (repliesList) => {
-        // Hydrate full replies list from SignalR Hub
-        setLiveReplies((prev) => {
-          const map = new Map<number, TicketReply>();
-          for (const item of [...prev, ...repliesList]) {
-            map.set(item.replyId, item);
-          }
-          return Array.from(map.values());
-        });
-      },
-    );
-
-    return () => {
-      sub.disconnect();
-    };
-  }, [ticket.ticketId, token, currentUserAccountId, addNotification]);
+  // Live replies; notifications about them arrive separately, through NotificationProvider
+  useEffect(
+    () =>
+      subscribeToTicket(
+        ticket.ticketId,
+        (incoming) =>
+          setLiveReplies((prev) => {
+            const byId = new Map([...prev, ...incoming].map((reply) => [reply.replyId, reply]));
+            return Array.from(byId.values());
+          }),
+        setStatus,
+      ),
+    [ticket.ticketId],
+  );
 
   const handleOptimisticSend = (text: string, attachmentName?: string | null) => {
     optimisticIdRef.current -= 1;

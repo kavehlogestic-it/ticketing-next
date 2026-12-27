@@ -20,3 +20,19 @@ export async function getUserGroups(token?: string | null): Promise<UserGroup[]>
   }
   return [];
 }
+
+export async function createTicketGroup(title: string, token?: string | null): Promise<TicketGroup> {
+  return api.post(API_ENDPOINTS.GROUPS.TICKET_GROUPS, { ticketGroupTitle: title }, { token });
+}
+
+export async function updateTicketGroup(
+  id: number,
+  title: string,
+  token?: string | null,
+): Promise<TicketGroup> {
+  return api.put(API_ENDPOINTS.GROUPS.TICKET_GROUP(id), { ticketGroupTitle: title }, { token });
+}
+
+export async function deleteTicketGroup(id: number, token?: string | null): Promise<void> {
+  await api.delete(API_ENDPOINTS.GROUPS.TICKET_GROUP(id), { token });
+}

@@ -5,3 +5,14 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - '@darkalpha/nova-tokens@0.3.1 || 0.3.2 || 0.3.3'
   - '@darkalpha/nova-ui@0.3.1 || 0.3.2 || 0.3.3'
+# Patched versions of packages that other dependencies pull in
+overrides:
+  sharp@<0.35.5: ^0.35.5
+  source-map-js@<1.2.2: ^1.2.2
+  ws@>=7 <7.5.14: ^7.5.14
+  semver@>=6 <6.3.2: ^6.3.2
+  brace-expansion@<1.1.21: ^1.1.21
+  brace-expansion@>=5 <5.0.12: ^5.0.12
+  cross-spawn@<7.1.1: ^7.1.1
+  js-yaml@>=4 <4.3.2: ^4.3.2
+  semver@>=7 <7.8.6: ^7.8.6

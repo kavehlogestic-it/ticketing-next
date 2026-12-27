@@ -16,6 +16,7 @@ import { isResponder, isTicketIssuer } from "@/lib/auth/permissions";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getAccessToken } from "@/lib/auth/token-store";
 import type { PaginatedTickets, UserGroup } from "@/types/ticket";
+import { parsePositiveInt } from "@/utils/number";
 
 interface TicketsContentProps {
   searchParams: Promise<{
@@ -38,8 +39,8 @@ async function TicketsContent({ searchParams }: TicketsContentProps) {
   }
 
   const params = await searchParams;
-  const page = parseInt(params.page || "1", 10);
-  const pageSize = parseInt(params.pageSize || "20", 10);
+  const page = parsePositiveInt(params.page, 1, 1_000_000);
+  const pageSize = parsePositiveInt(params.pageSize, 20, 100);
   const status = params.status || "";
   const search = params.search || "";
   const userGroupType = params.userGroupType || "";

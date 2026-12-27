@@ -35,6 +35,8 @@ export interface TicketSummary {
   ticketStatus: string;
   ticketGroupTitle: string;
   userGroupTitle: string;
+  /** Who opened the ticket. */
+  accountId: number;
   accountFullName: string;
   ticketAttachment: string | null;
   ticketDate: string;
@@ -65,6 +67,11 @@ export interface PaginatedTickets {
   page: number;
   pageSize: number;
   items: TicketSummary[];
+}
+
+export interface TicketStats {
+  total: number;
+  byStatus: { status: string | null; count: number }[];
 }
 
 export interface TicketFilterParams {
@@ -98,3 +105,33 @@ export interface RateTicketPayload {
 }
 
 export type RatingSubmission = RateTicketPayload;
+
+export interface Account {
+  accountId: number;
+  username: string;
+  fullName: string | null;
+  phoneNumber: string | null;
+  roleId: number;
+  roleName: string | null;
+  departmentId: number;
+  departmentTitle: string | null;
+  userGroupId: number;
+  userGroupTitle: string | null;
+}
+
+export interface SaveAccountPayload {
+  username: string;
+  /** Empty when editing keeps the current password. */
+  password: string;
+  fullName: string;
+  phoneNumber: string;
+  roleId: number;
+  departmentId: number;
+  userGroupId: number;
+}
+
+export interface AccountOptions {
+  roles: { roleId: number; roleName: string }[];
+  departments: { departmentId: number; departmentTitle: string }[];
+  userGroups: UserGroup[];
+}

@@ -13,6 +13,7 @@ import { TicketInfoPanel } from "@/features/tickets/components/chat/ticket-info-
 import { CloseTicketDialog } from "@/features/tickets/components/close-ticket-dialog";
 import { TicketStatusBadge } from "@/features/tickets/components/ticket-status-badge";
 import { Link, redirect } from "@/i18n/navigation";
+import { ApiError } from "@/lib/api/types";
 import {
   canChangeTicketStatus,
   canCloseTicket,
@@ -47,15 +48,13 @@ async function TicketDetailContent({ params }: TicketDetailPageProps) {
     notFound();
   }
 
-  let ticket: TicketDetail | null = null;
+  let ticket: TicketDetail;
   try {
     ticket = await getTicketById(ticketId, token);
-  } catch {
-    notFound();
-  }
-
-  if (!ticket) {
-    notFound();
+  } catch (error) {
+    // Missing, or not this user's ticket. Anything else is shown as an error, not "not found".
+    if (error instanceof ApiError && (error.status === 403 || error.status === 404)) notFound();
+    throw error;
   }
 
   const showChangeStatus = canChangeTicketStatus(user);
@@ -132,7 +131,6 @@ async function TicketDetailContent({ params }: TicketDetailPageProps) {
           currentUserFullName={user.fullName || user.username}
           currentUserRoleId={user.roleId}
           canReply={canReply}
-          token={token}
         />
 
         {/* Right Column: Desktop Full-Height Sticky Ticket Information & Actions Panel */}

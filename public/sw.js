@@ -1,9 +1,8 @@
 /**
  * Ticketing PWA Service Worker
- * Version: 1.0.0
+ * Version: 2.0.0
  */
 
-const CACHE_NAME = "ticketing-pwa-v1";
 const STATIC_CACHE_NAME = "ticketing-static-v1";
 
 const PRECACHE_ASSETS = [
@@ -148,7 +147,7 @@ self.addEventListener("activate", (event) => {
       .then((cacheNames) =>
         Promise.all(
           cacheNames.map((name) => {
-            if (name !== CACHE_NAME && name !== STATIC_CACHE_NAME) {
+            if (name !== STATIC_CACHE_NAME) {
               return caches.delete(name);
             }
           }),
@@ -172,8 +171,6 @@ self.addEventListener("fetch", (event) => {
   if (
     url.pathname.startsWith("/api/") ||
     url.pathname.startsWith("/ticketHub") ||
-    url.pathname.startsWith("/ticket/hub") ||
-    url.pathname.includes("/notifications/stream") ||
     url.pathname.startsWith("/_next/data/")
   ) {
     return;
@@ -214,27 +211,16 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // 4. HTML Page Navigation: Network-First with Cache / Offline Fallback
+  // 4. Page navigation: network only. Pages hold private tickets, so they are never cached;
+  //    offline visitors get the fallback page.
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const clone = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-          }
-          return networkResponse;
-        })
-        .catch(async () => {
-          const cachedPage = await caches.match(request);
-          if (cachedPage) {
-            return cachedPage;
-          }
-          // Return offline fallback HTML
-          return new Response(OFFLINE_FALLBACK_HTML, {
+      fetch(request).catch(
+        () =>
+          new Response(OFFLINE_FALLBACK_HTML, {
             headers: { "Content-Type": "text/html; charset=utf-8" },
-          });
-        }),
+          }),
+      ),
     );
   }
 });

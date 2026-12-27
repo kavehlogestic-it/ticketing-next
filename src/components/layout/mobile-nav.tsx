@@ -20,10 +20,11 @@ import {
   Plus,
   Ticket as TicketIcon,
   User as UserIcon,
+  Users,
 } from "lucide-react";
 import { useState } from "react";
 
-import { logoutAction } from "@/features/auth/actions/logout-action";
+import { signOut } from "@/features/auth/sign-out";
 import { Link, usePathname } from "@/i18n/navigation";
 import type { User } from "@/types/ticket";
 
@@ -36,6 +37,7 @@ interface MobileNavProps {
       tickets: string;
       newTicket: string;
       groups: string;
+      accounts: string;
     };
     roles: {
       responder: string;
@@ -57,7 +59,12 @@ export function MobileNav({ user, responder, t }: MobileNavProps) {
     { href: "/dashboard", label: t.nav.dashboard, icon: LayoutDashboard },
     { href: "/tickets", label: t.nav.tickets, icon: TicketIcon },
     ...(!responder ? [{ href: "/tickets/new", label: t.nav.newTicket, icon: Plus }] : []),
-    ...(responder ? [{ href: "/groups", label: t.nav.groups, icon: FolderKanban }] : []),
+    ...(responder
+      ? [
+          { href: "/groups", label: t.nav.groups, icon: FolderKanban },
+          { href: "/accounts", label: t.nav.accounts, icon: Users },
+        ]
+      : []),
   ];
 
   return (
@@ -123,7 +130,7 @@ export function MobileNav({ user, responder, t }: MobileNavProps) {
 
           <div className="border-border mt-auto border-t pt-3">
             {user ? (
-              <form action={logoutAction}>
+              <form action={signOut}>
                 <Button
                   type="submit"
                   variant="ghost"

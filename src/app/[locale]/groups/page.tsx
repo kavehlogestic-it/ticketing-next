@@ -6,7 +6,12 @@ import { Suspense } from "react";
 import GroupsLoading from "@/app/[locale]/groups/loading";
 import { getCachedTicketGroups, getCachedUserGroups } from "@/cache";
 import { AppFooter } from "@/components/layout/app-footer";
+import {
+  DeleteTicketGroupDialog,
+  SaveTicketGroupDialog,
+} from "@/features/admin/components/ticket-group-dialogs";
 import { redirect } from "@/i18n/navigation";
+import { isResponder } from "@/lib/auth/permissions";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getAccessToken } from "@/lib/auth/token-store";
 
@@ -20,6 +25,7 @@ async function GroupsContent() {
     return null;
   }
 
+  const canManage = isResponder(user);
   let userGroups: Array<{ userGroupId: number; userGroupTitle: string }> = [];
   let ticketGroups: Array<{ ticketGroupId: number; ticketGroupTitle: string }> = [];
 
@@ -106,6 +112,7 @@ async function GroupsContent() {
           }
           title="دسته‌بندی‌های تیکت"
           description={`دسته‌های مجاز جهت ثبت درخواست: ${ticketGroups.length}`}
+          headerEnd={canManage ? <SaveTicketGroupDialog /> : null}
         >
           <ul className="divide-border max-h-[400px] divide-y overflow-y-auto px-5 pt-3 pb-4">
             {ticketGroups.map((tg) => (
@@ -114,9 +121,17 @@ async function GroupsContent() {
                 className="hover:bg-surface-hover flex items-center justify-between rounded-md px-2 py-2.5 transition-colors"
               >
                 <span className="text-foreground text-sm">{tg.ticketGroupTitle}</span>
-                <Badge variant="secondary" size="sm" className="font-mono">
-                  ID: {tg.ticketGroupId}
-                </Badge>
+                <div className="flex items-center gap-1">
+                  <Badge variant="secondary" size="sm" className="font-mono">
+                    ID: {tg.ticketGroupId}
+                  </Badge>
+                  {canManage ? (
+                    <>
+                      <SaveTicketGroupDialog group={tg} />
+                      <DeleteTicketGroupDialog group={tg} />
+                    </>
+                  ) : null}
+                </div>
               </li>
             ))}
           </ul>

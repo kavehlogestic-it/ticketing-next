@@ -14,6 +14,8 @@ import type { PaginatedTickets, User } from "@/types/ticket";
 interface UserDashboardProps {
   user: User;
   ticketsData: PaginatedTickets;
+  /** Every visible ticket, not just the ones listed here. */
+  total: number;
   openCount?: number;
   inProgressCount?: number;
   closedCount?: number;
@@ -22,6 +24,7 @@ interface UserDashboardProps {
 export function UserDashboard({
   user,
   ticketsData,
+  total,
   openCount = 0,
   inProgressCount = 0,
   closedCount = 0,
@@ -33,7 +36,7 @@ export function UserDashboard({
   const stats: KpiStatItem[] = [
     {
       title: t("totalTickets"),
-      value: ticketsData.total,
+      value: total,
       icon: Ticket,
       description: t("totalTicketsUserDesc"),
       variant: "navy",

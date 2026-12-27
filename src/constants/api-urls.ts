@@ -1,37 +1,34 @@
 /**
- * Centralized API URLs and Endpoints Configuration
+ * Backend address and endpoints. Server-side only: browsers reach the backend
+ * through this app (see next.config.mjs and app/api/attachments).
  */
-
 export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ||
-  process.env.API_BASE_URL ||
-  "http://192.168.77.30:6040";
+  process.env.API_BASE_URL || process.env.NEXT_PUBLIC_API_URL || "http://192.168.77.10:6040";
 
 export const API_ENDPOINTS = {
   AUTH: {
     LOGIN: "/api/auth/login",
     ME: "/api/auth/me",
-    REFRESH: "/api/auth/refresh",
-    LOGOUT: "/api/auth/logout",
   },
   TICKETS: {
     LIST: "/api/tickets",
+    STATS: "/api/tickets/stats",
     DETAIL: (id: number | string) => `/api/tickets/${id}`,
     CREATE: "/api/tickets",
     REPLY: (id: number | string) => `/api/tickets/${id}/reply`,
     CHANGE_STATUS: (id: number | string) => `/api/tickets/${id}/status`,
     CLOSE: (id: number | string) => `/api/tickets/${id}/close`,
     RATE: (id: number | string) => `/api/tickets/${id}/rate`,
-    RATING: (id: number | string) => `/api/tickets/${id}/rate`,
-    ATTACHMENT_BASE: "/ticketAttachments",
-    ATTACHMENT_URL: (fileName: string) => `/ticketAttachments/${fileName}`,
-    SIGNALR_HUB: `${API_BASE_URL}/ticketHub`,
+    ATTACHMENT: (fileName: string) => `/ticketAttachments/${encodeURIComponent(fileName)}`,
   },
   GROUPS: {
     TICKET_GROUPS: "/api/ticket-groups",
+    TICKET_GROUP: (id: number) => `/api/ticket-groups/${id}`,
     USER_GROUPS: "/api/user-groups",
   },
-  HEALTH: {
-    CHECK: "/api/health",
+  ACCOUNTS: {
+    LIST: "/api/accounts",
+    OPTIONS: "/api/accounts/options",
+    DETAIL: (id: number) => `/api/accounts/${id}`,
   },
 } as const;

@@ -8,6 +8,7 @@ import {
   type ActionResult,
   createTicketAction,
 } from "@/features/tickets/actions/create-ticket-action";
+import { TicketDepartmentSelect } from "@/features/tickets/components/form/ticket-department-select";
 import { TicketFilePicker } from "@/features/tickets/components/form/ticket-file-picker";
 import { TicketGroupSelect } from "@/features/tickets/components/form/ticket-group-select";
 import { useRouter } from "@/i18n/navigation";
@@ -49,6 +50,7 @@ export function TicketCreateForm({ ticketGroups }: TicketCreateFormProps) {
 
   return (
     <form action={formAction} onSubmit={handleSubmit} className="space-y-6">
+      <TicketDepartmentSelect disabled={isLocked} />
       <TicketGroupSelect ticketGroups={ticketGroups} disabled={isLocked} />
 
       <FormField id="TicketSubject" label="موضوع تیکت" required disabled={isLocked}>

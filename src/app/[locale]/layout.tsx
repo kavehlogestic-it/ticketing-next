@@ -12,8 +12,7 @@ import { Header } from "@/components/layout/header";
 import { THEME_STORAGE_KEY } from "@/config/theme";
 import { getStaticMessages } from "@/i18n/request";
 import { routing } from "@/i18n/routing";
-import { getCurrentUser } from "@/lib/auth/session";
-import { getAccessToken } from "@/lib/auth/token-store";
+import { getCurrentUserOrNull } from "@/lib/auth/session";
 import { cn } from "@/lib/helpers/cn";
 import { AppProviders } from "@/providers/app-providers";
 
@@ -123,8 +122,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   }
 
   const messages = getStaticMessages(locale);
-  const currentUser = await getCurrentUser();
-  const token = await getAccessToken();
+  const currentUser = await getCurrentUserOrNull();
 
   return (
     <html
@@ -143,7 +141,7 @@ export default async function LocaleLayout({ children, params }: Props) {
         )}
       >
         <NextIntlClientProvider messages={messages} locale={locale}>
-          <AppProviders currentUser={currentUser} token={token} locale={locale}>
+          <AppProviders accountId={currentUser?.accountId} locale={locale}>
             <Header locale={locale} />
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
               <Suspense

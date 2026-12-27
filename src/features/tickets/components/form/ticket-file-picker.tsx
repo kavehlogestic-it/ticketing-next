@@ -5,7 +5,12 @@ import { Paperclip } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { formatFileSize, MAX_ATTACHMENT_SIZE, MAX_ATTACHMENT_SIZE_MB } from "@/utils/attachment";
+import {
+  ATTACHMENT_ACCEPT,
+  formatFileSize,
+  MAX_ATTACHMENT_SIZE,
+  MAX_ATTACHMENT_SIZE_MB,
+} from "@/utils/attachment";
 
 interface TicketFilePickerProps {
   disabled?: boolean;
@@ -30,6 +35,7 @@ export function TicketFilePicker({ disabled = false, onErrorChange }: TicketFile
       <div className="space-y-2">
         <FileDropzone
           name="attachment"
+          accept={ATTACHMENT_ACCEPT}
           maxSize={MAX_ATTACHMENT_SIZE}
           files={files}
           disabled={disabled}
@@ -41,6 +47,11 @@ export function TicketFilePicker({ disabled = false, onErrorChange }: TicketFile
           onReject={(rejections) => {
             const rejected = rejections[0];
             if (!rejected) return;
+            if (rejected.reason === "type") {
+              setFileError("این نوع فایل مجاز نیست. تصویر، PDF، فایل آفیس، متن یا فایل فشرده انتخاب کنید.");
+              onErrorChange?.(true);
+              return;
+            }
             const formattedSize = formatFileSize(rejected.file.size);
             setFileError(
               t("fileSizeErrorDetailed", { size: formattedSize }) ||

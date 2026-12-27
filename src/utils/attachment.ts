@@ -4,10 +4,13 @@ const IMAGE_EXTENSIONS = new Set([
   "png",
   "gif",
   "webp",
-  "svg",
   "bmp",
   "avif",
 ]);
+
+/** File types the backend accepts (see AttachmentStore.cs). */
+export const ATTACHMENT_ACCEPT =
+  ".jpg,.jpeg,.png,.gif,.webp,.bmp,.avif,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.txt,.zip,.rar,.7z";
 
 /**
  * Maximum allowed file attachment size: 5MB in bytes
@@ -60,7 +63,7 @@ export function getFileExtension(fileName: string | null | undefined): string {
 /**
  * Formats the downloadable/viewable URL for an attachment.
  * When client devices cannot directly access the internal backend file server
- * (e.g. 192.168.77.30:6040), files are streamed through the Next.js server proxy:
+ * files are streamed through the Next.js server proxy:
  * `/api/attachments/{fileName}`.
  */
 export function getAttachmentUrl(fileName: string | null | undefined): string {

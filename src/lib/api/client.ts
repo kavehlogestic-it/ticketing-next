@@ -1,17 +1,21 @@
 import "server-only";
 
+import { API_BASE_URL } from "@/constants/api-urls";
 import { runRequestInterceptors, runResponseInterceptors } from "@/lib/api/interceptors";
 import { ApiError, type ApiRequestConfig, type HttpMethod } from "@/lib/api/types";
-import { refreshAccessToken } from "@/lib/auth/refresh";
 import { getAccessToken } from "@/lib/auth/token-store";
 
 const DEFAULT_TIMEOUT_MS = Number(process.env.API_TIMEOUT_MS ?? 15_000);
 const DEFAULT_RETRIES = 1;
+// For error responses that come without a message of their own.
+const STATUS_MESSAGES: Record<number, string> = {
+  401: "نشست شما منقضی شده است. لطفاً دوباره وارد شوید.",
+  403: "شما به این بخش دسترسی ندارید.",
+};
 const RETRYABLE_STATUS = new Set([502, 503, 504]);
 
 function buildUrl(path: string, params?: ApiRequestConfig["params"]) {
-  const base = process.env.API_BASE_URL ?? "http://192.168.77.30:6040";
-  const url = new URL(path.startsWith("/") ? path : `/${path}`, base);
+  const url = new URL(path.startsWith("/") ? path : `/${path}`, API_BASE_URL);
   if (params) {
     for (const [key, value] of Object.entries(params)) {
       if (value !== undefined && value !== null && value !== "") {
@@ -22,23 +26,20 @@ function buildUrl(path: string, params?: ApiRequestConfig["params"]) {
   return url.toString();
 }
 
-async function parseErrorBody(response: Response): Promise<{ message: string; code?: string; details?: unknown }> {
+async function parseErrorBody(
+  response: Response,
+): Promise<{ message: string; code?: string; details?: unknown }> {
+  const fallback =
+    STATUS_MESSAGES[response.status] ?? `خطای سرور (${response.status}). لطفاً دوباره تلاش کنید.`;
   try {
-    const text = await response.text();
-    if (!text) return { message: response.statusText || `Request failed with status ${response.status}` };
-    try {
-      const json = JSON.parse(text);
-      if (typeof json === "string") return { message: json };
-      return {
-        message: json.message || json.title || json.error || response.statusText,
-        code: json.code,
-        details: json.errors || json.details,
-      };
-    } catch {
-      return { message: text };
-    }
+    const json = JSON.parse(await response.text());
+    return {
+      message: json.message || fallback,
+      code: json.code,
+      details: json.errors || json.details,
+    };
   } catch {
-    return { message: response.statusText };
+    return { message: fallback };
   }
 }
 
@@ -57,7 +58,8 @@ async function request<T>(
     json,
     body,
     timeoutMs = DEFAULT_TIMEOUT_MS,
-    retries = DEFAULT_RETRIES,
+    // Repeating a write could create it twice: the first try may have succeeded.
+    retries = method === "GET" ? DEFAULT_RETRIES : 0,
     skipAuth,
     token: explicitToken,
     ...init
@@ -97,15 +99,6 @@ async function request<T>(
 
       response = await runResponseInterceptors(response);
 
-      if (response.status === 401 && !skipAuth && explicitToken === undefined) {
-        const refreshed = await refreshAccessToken();
-        if (refreshed) {
-          headers.set("Authorization", `Bearer ${refreshed}`);
-          attempt += 1;
-          continue;
-        }
-      }
-
       if (!response.ok) {
         if (RETRYABLE_STATUS.has(response.status) && attempt < retries) {
           attempt += 1;
@@ -142,9 +135,11 @@ async function request<T>(
     }
   }
 
-  throw lastError instanceof Error
-    ? new ApiError({ message: lastError.message, status: 0 })
-    : new ApiError({ message: "Unknown network error", status: 0 });
+  throw new ApiError({
+    message: "ارتباط با سرور برقرار نشد. لطفاً دوباره تلاش کنید.",
+    status: 0,
+    details: lastError instanceof Error ? lastError.message : undefined,
+  });
 }
 
 function backoff(attempt: number) {

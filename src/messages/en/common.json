@@ -5,7 +5,8 @@
     "dashboard": "Dashboard",
     "tickets": "Tickets",
     "newTicket": "New Ticket",
-    "groups": "Groups"
+    "groups": "Groups",
+    "accounts": "Accounts"
   },
   "roles": {
     "responder": "Responder",
