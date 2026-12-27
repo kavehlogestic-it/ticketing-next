@@ -5,7 +5,8 @@
     "dashboard": "داشبورد",
     "tickets": "تیکت‌ها",
     "newTicket": "ثبت تیکت جدید",
-    "groups": "گروه‌ها"
+    "groups": "گروه‌ها",
+    "accounts": "حساب‌های کاربری"
   },
   "roles": {
     "responder": "پشتیبان",

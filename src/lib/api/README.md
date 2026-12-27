@@ -10,17 +10,12 @@ fetch call.
 
 - `client.ts` - server-only client (Server Components, Server Actions, Route
   Handlers). Reads the access token from an httpOnly cookie.
-- `browser-client.ts` - Client Component-safe client. Reads the token from
-  in-memory storage and proxies refreshes through `/api/auth/refresh`.
 - `interceptors.ts` - register request/response interceptors (e.g. logging,
   analytics) without modifying the client itself.
-- `types.ts` - `ApiError`, `ApiRequestConfig`, pagination types shared across
-  both clients.
+- `types.ts` - `ApiError`, `ApiRequestConfig`.
 
-Both clients JSON-serialize `json`, abort via `AbortController` on
-`timeoutMs`, retry on network errors and 502/503/504 up to `retries` times
-with exponential backoff, and transparently refresh the access token once on
-a 401 before retrying the original request.
+The client JSON-serializes `json` and aborts after `timeoutMs`. Only GET requests are retried (once, on
+network errors and 502/503/504): a write that timed out may already have been saved.
 
 ## Examples
 
@@ -44,6 +39,6 @@ await api.delete("/users/usr_123", { timeoutMs: 3000 });
 ## Common pitfalls
 
 - Don't import `client.ts` from a Client Component - it uses `server-only`
-  and will fail the build. Use `browser-client.ts` instead.
+  and will fail the build. Use a Server Action instead.
 - If your backend doesn't return `{ message, code }` on errors, adjust
   `ApiError` construction accordingly.

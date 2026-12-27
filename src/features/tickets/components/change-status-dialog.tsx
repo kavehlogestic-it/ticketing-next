@@ -1,12 +1,8 @@
 "use client";
 
-import { Check, RefreshCw } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { useState } from "react";
-
-import { Spinner } from "@/components/common/spinner";
-import { Button } from "@/components/ui/button";
 import {
+  Alert,
+  Button,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -14,9 +10,19 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
-import { Select } from "@/components/ui/select";
+  FormField,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@darkalpha/nova-ui";
+import { Check, RefreshCw } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+
 import { changeStatusAction } from "@/features/tickets/actions/change-status-action";
+import { TicketStatusBadge } from "@/features/tickets/components/ticket-status-badge";
 import { RESPONDER_STATUS_OPTIONS } from "@/lib/constants/ticket-status";
 
 interface ChangeStatusDialogProps {
@@ -24,10 +30,7 @@ interface ChangeStatusDialogProps {
   currentStatus: string;
 }
 
-export function ChangeStatusDialog({
-  ticketId,
-  currentStatus,
-}: ChangeStatusDialogProps) {
+export function ChangeStatusDialog({ ticketId, currentStatus }: ChangeStatusDialogProps) {
   const t = useTranslations("tickets.dialogs");
   const tCommon = useTranslations("common");
   const [open, setOpen] = useState(false);
@@ -55,70 +58,48 @@ export function ChangeStatusDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm" className="gap-1.5 text-xs">
-          <RefreshCw className="h-3.5 w-3.5" />
-          <span>{t("changeStatusTitle")}</span>
+        <Button variant="outline" size="sm" startIcon={<RefreshCw className="size-3.5" />}>
+          {t("changeStatusTitle")}
         </Button>
       </DialogTrigger>
 
-      <DialogContent className="sm:max-w-md">
+      <DialogContent size="sm" closeLabel={tCommon("actions.close")}>
         <DialogHeader>
           <DialogTitle>{t("changeStatusTitle")}</DialogTitle>
           <DialogDescription>{t("changeStatusDesc")}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 py-2">
-          <div className="space-y-2">
-            <label className="text-xs font-semibold text-muted-foreground">
-              {t("selectStatus")}
-            </label>
-            <Select
-              value={status}
-              onChange={(e) => setStatus(e.target.value)}
-              disabled={loading}
-            >
-              {RESPONDER_STATUS_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.labelFa}
-                </option>
-              ))}
+          <FormField id="ticket-status" label={t("selectStatus")} disabled={loading}>
+            <Select value={status} onValueChange={setStatus} disabled={loading}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {RESPONDER_STATUS_OPTIONS.map((opt) => (
+                  <SelectItem key={opt.value} value={opt.value}>
+                    <TicketStatusBadge status={opt.value} size="sm" showDot />
+                  </SelectItem>
+                ))}
+              </SelectContent>
             </Select>
-          </div>
+          </FormField>
 
-          {error ? (
-            <div className="rounded-md border border-destructive/20 bg-destructive/10 p-3 text-xs text-destructive">
-              {error}
-            </div>
-          ) : null}
+          {error ? <Alert variant="danger">{error}</Alert> : null}
         </div>
 
-        <DialogFooter className="gap-2 sm:gap-0">
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={() => setOpen(false)}
-            disabled={loading}
-          >
+        <DialogFooter>
+          <Button type="button" variant="ghost" onClick={() => setOpen(false)} disabled={loading}>
             {tCommon("actions.cancel")}
           </Button>
-
           <Button
             type="button"
             onClick={handleSubmit}
-            disabled={loading}
-            className="gap-2"
+            loading={loading}
+            loadingText={t("savingStatus")}
+            startIcon={<Check className="size-4" />}
           >
-            {loading ? (
-              <>
-                <Spinner className="h-4 w-4" />
-                <span>{t("savingStatus")}</span>
-              </>
-            ) : (
-              <>
-                <Check className="h-4 w-4" />
-                <span>{t("saveStatus")}</span>
-              </>
-            )}
+            {t("saveStatus")}
           </Button>
         </DialogFooter>
       </DialogContent>

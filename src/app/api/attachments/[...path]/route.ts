@@ -1,80 +1,69 @@
 import { type NextRequest, NextResponse } from "next/server";
 
-import { API_BASE_URL } from "@/constants/api-urls";
+import { API_BASE_URL, API_ENDPOINTS } from "@/constants/api-urls";
 import { getAccessToken } from "@/lib/auth/token-store";
 
 type Props = {
   params: Promise<{ path: string[] }>;
 };
 
+const FORWARDED_HEADERS = [
+  "content-type",
+  "content-length",
+  "content-range",
+  "content-disposition",
+  "accept-ranges",
+];
+
+/** An attachment is one file name. Anything that could address another path is refused. */
+function readFileName(path: string[]): string | null {
+  const [segment] = path;
+  if (path.length !== 1 || !segment) return null;
+  try {
+    const name = decodeURIComponent(segment);
+    return /[/\\%\0]/.test(name) || name === "." || name === ".." ? null : name;
+  } catch {
+    return null;
+  }
+}
+
 /**
- * File Attachment Proxy Handler.
- * When client browsers cannot directly reach the internal backend file server
- * (e.g. http://192.168.77.30:6040/ticketAttachments/...), this route streams
- * the file from the internal server to the client securely.
+ * Streams an attachment from the backend, which browsers can't reach directly.
+ * The backend checks that the user may see the ticket the file belongs to.
  */
 export async function GET(request: NextRequest, { params }: Props) {
-  const { path } = await params;
-  if (!path || path.length === 0) {
-    return new NextResponse("File path not specified", { status: 400 });
-  }
+  const fileName = readFileName((await params).path);
+  if (!fileName) return new NextResponse("Invalid file name", { status: 400 });
 
-  const fullPath = path.map(decodeURIComponent).join("/");
-  const cleanFileName = fullPath.replace(/^ticketAttachments\//, "");
   const token = await getAccessToken();
+  if (!token) return new NextResponse("Unauthorized", { status: 401 });
 
-  const targetUrl = `${API_BASE_URL.replace(/\/+$/, "")}/ticketAttachments/${encodeURI(cleanFileName)}`;
+  const headers = new Headers({ Authorization: `Bearer ${token}` });
+  const range = request.headers.get("range");
+  if (range) headers.set("range", range);
 
+  let response: Response;
   try {
-    const headers = new Headers();
-    if (token) {
-      headers.set("Authorization", `Bearer ${token}`);
-    }
-
-    // Forward range header if browser requests partial content
-    const rangeHeader = request.headers.get("range");
-    if (rangeHeader) {
-      headers.set("range", rangeHeader);
-    }
-
-    const response = await fetch(targetUrl, {
+    response = await fetch(new URL(API_ENDPOINTS.TICKETS.ATTACHMENT(fileName), API_BASE_URL), {
       headers,
       cache: "no-store",
     });
-
-    if (!response.ok) {
-      return new NextResponse(`File not found or inaccessible (${response.status})`, {
-        status: response.status,
-      });
-    }
-
-    const responseHeaders = new Headers();
-    const contentType = response.headers.get("content-type");
-    const contentLength = response.headers.get("content-length");
-    const contentDisposition = response.headers.get("content-disposition");
-    const acceptRanges = response.headers.get("accept-ranges");
-
-    if (contentType) responseHeaders.set("Content-Type", contentType);
-    if (contentLength) responseHeaders.set("Content-Length", contentLength);
-    if (contentDisposition) {
-      responseHeaders.set("Content-Disposition", contentDisposition);
-    } else {
-      const baseName = path[path.length - 1] ?? "attachment";
-      responseHeaders.set(
-        "Content-Disposition",
-        `inline; filename="${encodeURIComponent(baseName)}"`,
-      );
-    }
-    if (acceptRanges) responseHeaders.set("Accept-Ranges", acceptRanges);
-
-    responseHeaders.set("Cache-Control", "private, max-age=3600");
-
-    return new NextResponse(response.body, {
-      status: response.status,
-      headers: responseHeaders,
-    });
-  } catch (err) {
-    console.error("Error proxying attachment file:", err);
-    return new NextResponse("Internal server error fetching attachment", { status: 500 });
+  } catch (error) {
+    console.error("Error proxying attachment file:", error);
+    return new NextResponse("Attachment server unavailable", { status: 502 });
   }
+
+  if (!response.ok) {
+    return new NextResponse("File not found or inaccessible", { status: response.status });
+  }
+
+  const responseHeaders = new Headers({
+    "Cache-Control": "private, no-store",
+    "X-Content-Type-Options": "nosniff",
+  });
+  for (const name of FORWARDED_HEADERS) {
+    const value = response.headers.get(name);
+    if (value) responseHeaders.set(name, value);
+  }
+  return new NextResponse(response.body, { status: response.status, headers: responseHeaders });
 }

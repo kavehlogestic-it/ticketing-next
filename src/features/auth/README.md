@@ -2,7 +2,7 @@
 
 ## Why it exists
 Demonstrates the recommended feature-folder architecture: colocated
-components, actions, schemas, types, and hooks, wired to Server Actions,
+components, actions, schemas and types, wired to Server Actions,
 localization, and the shared validation layer.
 
 ## How it works
@@ -10,7 +10,6 @@ localization, and the shared validation layer.
   `loginSchema`, calls the backend, persists tokens via `lib/auth`.
 - `components/login-form.tsx` — Client Component using `useActionState` for
   progressive enhancement (works without JS, enhanced with it).
-- `hooks/use-session.ts` — client hook for reading the current session.
 - `schemas/`, `types/` — feature-local validation and TypeScript types.
 
 ## How to customize

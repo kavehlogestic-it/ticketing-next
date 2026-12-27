@@ -1,10 +1,10 @@
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@darkalpha/nova-ui";
 
 export default function TicketDetailLoading() {
   return (
-    <div className="flex flex-col flex-1 h-full min-h-0 overflow-hidden bg-background">
+    <div className="bg-background flex h-full min-h-0 flex-1 flex-col overflow-hidden">
       {/* Sticky Ticket Header Skeleton */}
-      <header className="shrink-0 border-b bg-card px-4 py-3 sm:px-6 shadow-2xs z-10">
+      <header className="bg-surface z-10 shrink-0 border-b px-4 py-3 shadow-xs sm:px-6">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Skeleton className="h-8 w-8 rounded-lg" />
@@ -13,7 +13,7 @@ export default function TicketDetailLoading() {
                 <Skeleton className="h-5 w-16 rounded" />
                 <Skeleton className="h-5 w-24 rounded-full" />
               </div>
-              <Skeleton className="h-5 w-64 sm:w-96 rounded" />
+              <Skeleton className="h-5 w-64 rounded sm:w-96" />
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -23,10 +23,10 @@ export default function TicketDetailLoading() {
       </header>
 
       {/* Main Workspace Body Skeleton */}
-      <div className="flex-1 flex min-h-0 overflow-hidden">
+      <div className="flex min-h-0 flex-1 overflow-hidden">
         {/* Left Column: Chat Conversation Thread Skeleton */}
-        <section className="flex-1 flex flex-col min-h-0 min-w-0 bg-background/50 p-4 sm:p-6 space-y-4">
-          <div className="rounded-2xl border bg-card p-5 space-y-3">
+        <section className="bg-background/90 flex min-h-0 min-w-0 flex-1 flex-col space-y-4 p-4 sm:p-6">
+          <div className="bg-surface space-y-3 rounded-2xl border p-5">
             <div className="flex items-center justify-between border-b pb-3">
               <div className="flex items-center gap-2.5">
                 <Skeleton className="h-9 w-9 rounded-full" />
@@ -42,17 +42,17 @@ export default function TicketDetailLoading() {
           </div>
 
           {/* Chat bubble skeletons */}
-          <div className="flex items-start gap-3 justify-end my-3">
-            <div className="max-w-[70%] rounded-2xl p-4 bg-card border space-y-2 w-72">
+          <div className="my-3 flex items-start justify-end gap-3">
+            <div className="bg-surface w-72 max-w-[70%] space-y-2 rounded-2xl border p-4">
               <Skeleton className="h-3 w-24 rounded" />
               <Skeleton className="h-4 w-full rounded" />
             </div>
-            <Skeleton className="h-8 w-8 rounded-full shrink-0" />
+            <Skeleton className="h-8 w-8 shrink-0 rounded-full" />
           </div>
 
-          <div className="flex items-start gap-3 justify-start my-3">
-            <Skeleton className="h-8 w-8 rounded-full shrink-0" />
-            <div className="max-w-[70%] rounded-2xl p-4 bg-card border space-y-2 w-80">
+          <div className="my-3 flex items-start justify-start gap-3">
+            <Skeleton className="h-8 w-8 shrink-0 rounded-full" />
+            <div className="bg-surface w-80 max-w-[70%] space-y-2 rounded-2xl border p-4">
               <Skeleton className="h-3 w-28 rounded" />
               <Skeleton className="h-4 w-full rounded" />
               <Skeleton className="h-4 w-4/5 rounded" />
@@ -60,14 +60,14 @@ export default function TicketDetailLoading() {
           </div>
 
           {/* Composer Skeleton */}
-          <div className="mt-auto border-t bg-card p-3 rounded-xl flex items-center gap-2">
+          <div className="bg-surface mt-auto flex items-center gap-2 rounded-lg border-t p-3">
             <Skeleton className="h-10 flex-1 rounded-lg" />
-            <Skeleton className="h-10 w-10 rounded-xl shrink-0" />
+            <Skeleton className="h-10 w-10 shrink-0 rounded-lg" />
           </div>
         </section>
 
         {/* Right Column: Desktop Info Panel Skeleton */}
-        <aside className="hidden lg:flex w-80 lg:w-96 shrink-0 h-full border-s border-border bg-card p-5 flex-col space-y-6">
+        <aside className="border-border bg-surface hidden h-full w-80 shrink-0 flex-col space-y-6 border-s p-5 lg:flex lg:w-96">
           <div className="space-y-3">
             <Skeleton className="h-4 w-28 rounded" />
             <div className="flex gap-2">
@@ -76,7 +76,7 @@ export default function TicketDetailLoading() {
             </div>
           </div>
 
-          <div className="space-y-3 pt-4 border-t">
+          <div className="space-y-3 border-t pt-4">
             <Skeleton className="h-4 w-28 rounded" />
             <div className="space-y-2.5">
               <Skeleton className="h-4 w-full rounded" />
@@ -86,7 +86,7 @@ export default function TicketDetailLoading() {
             </div>
           </div>
 
-          <div className="space-y-3 pt-4 border-t">
+          <div className="space-y-3 border-t pt-4">
             <Skeleton className="h-4 w-28 rounded" />
             <div className="space-y-2.5">
               <Skeleton className="h-12 w-full rounded-lg" />

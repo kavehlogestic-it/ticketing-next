@@ -1,12 +1,8 @@
 "use client";
 
-import { CheckCircle2, Lock } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { useState } from "react";
-
-import { Spinner } from "@/components/common/spinner";
-import { Button } from "@/components/ui/button";
 import {
+  Alert,
+  Button,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -14,7 +10,11 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
+} from "@darkalpha/nova-ui";
+import { CheckCircle2, Lock } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+
 import { closeTicketAction } from "@/features/tickets/actions/close-ticket-action";
 
 interface CloseTicketDialogProps {
@@ -48,52 +48,37 @@ export function CloseTicketDialog({ ticketId }: CloseTicketDialogProps) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm" className="gap-1.5 text-xs border-destructive/30 text-destructive hover:bg-destructive/10">
-          <Lock className="h-3.5 w-3.5" />
-          <span>{t("closeTitle")}</span>
+        <Button
+          variant="outline"
+          size="sm"
+          className="border-danger-border text-danger-text hover:bg-danger-subtle"
+          startIcon={<Lock className="size-3.5" />}
+        >
+          {t("closeTitle")}
         </Button>
       </DialogTrigger>
 
-      <DialogContent className="sm:max-w-md">
+      <DialogContent size="sm" closeLabel={tCommon("actions.close")}>
         <DialogHeader>
           <DialogTitle>{t("closeTitle")}</DialogTitle>
           <DialogDescription>{t("closeDesc")}</DialogDescription>
         </DialogHeader>
 
-        {error ? (
-          <div className="rounded-md border border-destructive/20 bg-destructive/10 p-3 text-xs text-destructive">
-            {error}
-          </div>
-        ) : null}
+        {error ? <Alert variant="danger">{error}</Alert> : null}
 
-        <DialogFooter className="gap-2 sm:gap-0">
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={() => setOpen(false)}
-            disabled={loading}
-          >
+        <DialogFooter>
+          <Button type="button" variant="ghost" onClick={() => setOpen(false)} disabled={loading}>
             {tCommon("actions.cancel")}
           </Button>
-
           <Button
             type="button"
-            variant="destructive"
+            variant="danger"
             onClick={handleCloseTicket}
-            disabled={loading}
-            className="gap-2"
+            loading={loading}
+            loadingText={t("closing")}
+            startIcon={<CheckCircle2 className="size-4" />}
           >
-            {loading ? (
-              <>
-                <Spinner className="h-4 w-4" />
-                <span>{t("closing")}</span>
-              </>
-            ) : (
-              <>
-                <CheckCircle2 className="h-4 w-4" />
-                <span>{t("confirmClose")}</span>
-              </>
-            )}
+            {t("confirmClose")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,12 +1,13 @@
 "use client";
 
-import { ArrowRight, MessageSquare, X } from "lucide-react";
+import { Button, IconButton, KavehAppIcon } from "@darkalpha/nova-ui";
+import { ArrowRight, X } from "lucide-react";
 import { useEffect } from "react";
 
-import { Button } from "@/components/ui/button";
 import { useNotificationStore } from "@/features/notifications/stores/notification-store";
 import { Link } from "@/i18n/navigation";
 
+/** The live-reply popover: a navy card with the Kaveh edge, top end of the screen. */
 export function NotificationToastAlert() {
   const activeToast = useNotificationStore((s) => s.activeToast);
   const dismissToast = useNotificationStore((s) => s.dismissToast);
@@ -24,61 +25,51 @@ export function NotificationToastAlert() {
   if (!activeToast) return null;
 
   return (
-    <div className="fixed top-5 end-5 z-50 max-w-sm w-full animate-in slide-in-from-top-5 fade-in duration-300 pointer-events-auto">
-      <div className="flex flex-col gap-2.5 rounded-2xl border border-primary/30 bg-card/95 backdrop-blur-md p-4 shadow-2xl text-foreground ring-1 ring-black/5">
+    <div
+      role="status"
+      aria-live="polite"
+      className="animate-nv-slide-down pointer-events-auto fixed end-5 top-20 z-50 w-full max-w-sm"
+    >
+      <div className="border-border bg-surface-raised text-foreground relative flex flex-col gap-2.5 overflow-hidden rounded-lg border p-4 shadow-xl">
+        <span aria-hidden className="bg-primary absolute inset-x-0 top-0 h-[3px]" />
+
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs">
-              <MessageSquare className="h-4 w-4" />
-            </div>
+            <KavehAppIcon size={36} variant="navy" label="" />
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <h4 className="text-xs font-bold text-foreground truncate">
-                  {activeToast.title}
-                </h4>
-                <span className="flex h-2 w-2 rounded-full bg-primary animate-pulse" />
-              </div>
+              <h4 className="text-foreground truncate text-xs font-bold">{activeToast.title}</h4>
               {activeToast.actorName ? (
-                <span className="text-[10px] text-muted-foreground block">
+                <span className="text-2xs text-foreground-muted block">
                   ارسال شده توسط {activeToast.actorName}
                 </span>
               ) : null}
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={dismissToast}
-            className="text-muted-foreground hover:text-foreground p-1 rounded-md transition-colors"
-            title="بستن"
-          >
-            <X className="h-4 w-4" />
-          </button>
+          <IconButton variant="ghost" size="xs" onClick={dismissToast} aria-label="بستن">
+            <X className="size-4" />
+          </IconButton>
         </div>
 
-        <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed ps-1">
+        <p className="text-foreground-secondary line-clamp-2 ps-1 text-xs leading-relaxed">
           {activeToast.message}
         </p>
 
         {activeToast.ticketId ? (
-          <div className="flex items-center justify-between pt-2 border-t border-border/40">
-            <span className="text-[10px] text-muted-foreground font-mono">
+          <div className="border-border flex items-center justify-between border-t pt-2">
+            <span className="text-2xs text-foreground-muted font-mono">
               تیکت #{activeToast.ticketId}
             </span>
             <Button
               asChild
-              size="sm"
-              variant="default"
-              className="h-7 text-[11px] gap-1.5 px-3 rounded-lg shadow-xs"
+              size="xs"
+              endIcon={<ArrowRight className="size-3 rtl:rotate-180" />}
               onClick={() => {
                 markAsRead(activeToast.id);
                 dismissToast();
               }}
             >
-              <Link href={`/tickets/${activeToast.ticketId}`}>
-                <span>مشاهده تیکت</span>
-                <ArrowRight className="h-3 w-3 rtl:rotate-180" />
-              </Link>
+              <Link href={`/tickets/${activeToast.ticketId}`}>مشاهده تیکت</Link>
             </Button>
           </div>
         ) : null}

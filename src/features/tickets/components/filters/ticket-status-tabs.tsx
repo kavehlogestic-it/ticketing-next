@@ -1,12 +1,15 @@
 "use client";
 
-interface StatusOption {
-  value: string;
-  label: string;
-}
+import { Tabs, TabsList, TabsTrigger } from "@darkalpha/nova-ui";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useState, useTransition } from "react";
 
-const statusOptions: StatusOption[] = [
-  { value: "", label: "همه" },
+import { usePathname, useRouter } from "@/i18n/navigation";
+
+const ALL = "all";
+
+const statusOptions = [
+  { value: ALL, label: "همه" },
   { value: "در انتظار بررسی", label: "در انتظار بررسی" },
   { value: "در حال بررسی", label: "در حال بررسی" },
   { value: "در حال انجام", label: "در حال انجام" },
@@ -16,32 +19,52 @@ const statusOptions: StatusOption[] = [
 
 interface TicketStatusTabsProps {
   currentStatus: string;
-  onStatusChange: (status: string) => void;
 }
 
-export function TicketStatusTabs({
-  currentStatus,
-  onStatusChange,
-}: TicketStatusTabsProps) {
+/**
+ * Status filter for the tickets list. It lives outside the list's Suspense
+ * boundary, so it stays mounted while results reload and Nova's Tabs can slide
+ * the active indicator to the new tab. The selection updates immediately and
+ * the URL (and server results) follow in a transition.
+ */
+export function TicketStatusTabs({ currentStatus }: TicketStatusTabsProps) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const [, startTransition] = useTransition();
+  const [value, setValue] = useState(currentStatus || ALL);
+
+  // Follow back/forward navigation.
+  useEffect(() => {
+    setValue(currentStatus || ALL);
+  }, [currentStatus]);
+
+  const handleChange = (next: string) => {
+    setValue(next);
+    const params = new URLSearchParams(searchParams?.toString() || "");
+    if (next === ALL) params.delete("status");
+    else params.set("status", next);
+    params.set("page", "1");
+    const query = params.toString();
+    startTransition(() => {
+      router.push((query ? `${pathname}?${query}` : pathname) as Parameters<typeof router.push>[0]);
+    });
+  };
+
   return (
-    <div className="flex flex-wrap items-center gap-1.5 overflow-x-auto pb-1">
-      {statusOptions.map((opt) => {
-        const isActive = (currentStatus || "") === opt.value;
-        return (
-          <button
-            key={opt.value || "all"}
-            type="button"
-            onClick={() => onStatusChange(opt.value)}
-            className={`rounded-full px-3 py-1 text-xs font-medium transition-all ${
-              isActive
-                ? "bg-primary text-primary-foreground shadow-xs"
-                : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground"
-            }`}
-          >
+    <Tabs
+      variant="pills"
+      value={value}
+      onValueChange={handleChange}
+      className="overflow-x-auto pb-1"
+    >
+      <TabsList aria-label="فیلتر وضعیت تیکت" className="flex-wrap">
+        {statusOptions.map((opt) => (
+          <TabsTrigger key={opt.value} value={opt.value} className="nv-press text-xs">
             {opt.label}
-          </button>
-        );
-      })}
-    </div>
+          </TabsTrigger>
+        ))}
+      </TabsList>
+    </Tabs>
   );
 }

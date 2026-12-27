@@ -1,9 +1,8 @@
 "use client";
 
-import { Search, X } from "lucide-react";
+import { Badge, SearchInput } from "@darkalpha/nova-ui";
 import { useTranslations } from "next-intl";
-
-import { Input } from "@/components/ui/input";
+import { useState } from "react";
 
 interface TicketSearchBarProps {
   currentSearch: string;
@@ -11,47 +10,37 @@ interface TicketSearchBarProps {
   onSearchChange: (search: string) => void;
 }
 
-export function TicketSearchBar({
-  currentSearch,
-  total,
-  onSearchChange,
-}: TicketSearchBarProps) {
+export function TicketSearchBar({ currentSearch, total, onSearchChange }: TicketSearchBarProps) {
   const t = useTranslations("tickets.list");
+  const [value, setValue] = useState(currentSearch);
 
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <form
+        role="search"
         onSubmit={(e) => {
           e.preventDefault();
-          const form = e.currentTarget;
-          const searchInput = form.elements.namedItem("search") as HTMLInputElement;
-          onSearchChange(searchInput.value);
+          onSearchChange(value);
         }}
-        className="relative flex-1 max-w-md"
+        className="max-w-md flex-1"
       >
-        <Search className="absolute start-3 top-3 h-4 w-4 text-muted-foreground" />
-        <Input
+        <SearchInput
           name="search"
-          defaultValue={currentSearch}
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          onClear={() => {
+            setValue("");
+            if (currentSearch) onSearchChange("");
+          }}
+          clearLabel="پاک کردن جستجو"
           placeholder={t("searchPlaceholder")}
-          className="ps-9 pe-9"
+          aria-label={t("searchPlaceholder")}
         />
-        {currentSearch ? (
-          <button
-            type="button"
-            onClick={() => onSearchChange("")}
-            className="absolute end-3 top-3 text-muted-foreground hover:text-foreground"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        ) : null}
       </form>
 
-      <div className="text-xs text-muted-foreground">
-        <span>
-          {t("totalTickets", { count: total.toLocaleString() })}
-        </span>
-      </div>
+      <Badge variant="neutral" className="w-fit">
+        {t("totalTickets", { count: total.toLocaleString() })}
+      </Badge>
     </div>
   );
 }

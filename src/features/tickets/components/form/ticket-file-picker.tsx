@@ -1,100 +1,76 @@
 "use client";
 
-import { AlertCircle, Paperclip, X } from "lucide-react";
-import { type ChangeEvent, useRef, useState } from "react";
+import { Alert, FileDropzone, FormField } from "@darkalpha/nova-ui";
+import { Paperclip } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
 
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import {
+  ATTACHMENT_ACCEPT,
+  formatFileSize,
+  MAX_ATTACHMENT_SIZE,
+  MAX_ATTACHMENT_SIZE_MB,
+} from "@/utils/attachment";
 
 interface TicketFilePickerProps {
   disabled?: boolean;
+  onErrorChange?: (hasError: boolean) => void;
 }
 
-export function TicketFilePicker({ disabled = false }: TicketFilePickerProps) {
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+/**
+ * Single-file attachment picker on Nova UI's FileDropzone. The dropzone submits
+ * the file natively under `attachment`, so the server action receives it as before.
+ */
+export function TicketFilePicker({ disabled = false, onErrorChange }: TicketFilePickerProps) {
+  const t = useTranslations("tickets.create");
+  const [files, setFiles] = useState<File[]>([]);
   const [fileError, setFileError] = useState<string | null>(null);
 
-  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
-    setFileError(null);
-    const file = e.target.files?.[0];
-    if (!file) {
-      setSelectedFile(null);
-      return;
-    }
-
-    const MAX_SIZE = 15 * 1024 * 1024; // 15MB
-    if (file.size > MAX_SIZE) {
-      setFileError("حجم فایل نباید بیش از ۱۵ مگابایت باشد");
-      setSelectedFile(null);
-      e.target.value = "";
-      return;
-    }
-
-    setSelectedFile(file);
-  };
-
-  const removeSelectedFile = () => {
-    setSelectedFile(null);
-    setFileError(null);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
-  };
-
   return (
-    <div className="space-y-2">
-      <Label className="text-sm font-semibold">فایل پیوست (اختیاری)</Label>
-      <div className="flex flex-wrap items-center gap-3">
-        <input
-          ref={fileInputRef}
-          id="attachment"
+    <FormField
+      label={t("attachment")}
+      description={`حداکثر حجم مجاز: ${MAX_ATTACHMENT_SIZE_MB} مگابایت`}
+      optional
+    >
+      <div className="space-y-2">
+        <FileDropzone
           name="attachment"
-          type="file"
-          onChange={handleFileChange}
-          className="hidden"
+          accept={ATTACHMENT_ACCEPT}
+          maxSize={MAX_ATTACHMENT_SIZE}
+          files={files}
           disabled={disabled}
+          onFilesChange={(next) => {
+            setFiles(next);
+            setFileError(null);
+            onErrorChange?.(false);
+          }}
+          onReject={(rejections) => {
+            const rejected = rejections[0];
+            if (!rejected) return;
+            if (rejected.reason === "type") {
+              setFileError("این نوع فایل مجاز نیست. تصویر، PDF، فایل آفیس، متن یا فایل فشرده انتخاب کنید.");
+              onErrorChange?.(true);
+              return;
+            }
+            const formattedSize = formatFileSize(rejected.file.size);
+            setFileError(
+              t("fileSizeErrorDetailed", { size: formattedSize }) ||
+                `حجم فایل انتخابی (${formattedSize}) بیش از حد مجاز (${MAX_ATTACHMENT_SIZE_MB} مگابایت) است.`,
+            );
+            onErrorChange?.(true);
+          }}
+          title={
+            <span className="inline-flex items-center gap-2">
+              <Paperclip className="size-4" />
+              {files.length ? t("changeFile") : t("chooseFile")}
+            </span>
+          }
+          description="فایل را اینجا رها کنید یا برای انتخاب کلیک کنید"
+          labels={{ browse: t("chooseFile"), removeFile: (name) => `حذف ${name}` }}
         />
 
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => fileInputRef.current?.click()}
-          disabled={disabled}
-          className="gap-2 text-xs"
-        >
-          <Paperclip className="h-3.5 w-3.5" />
-          <span>
-            {selectedFile
-              ? "تغییر فایل انتخابی"
-              : "انتخاب فایل (عکس، PDF، اکسل و...)"}
-          </span>
-        </Button>
-
-        {selectedFile ? (
-          <div className="inline-flex items-center gap-2 rounded-md border border-border bg-muted/50 px-2.5 py-1 text-xs font-mono text-foreground">
-            <span className="truncate max-w-[200px]">{selectedFile.name}</span>
-            <span className="text-muted-foreground text-[11px]">
-              ({(selectedFile.size / 1024).toFixed(1)} KB)
-            </span>
-            <button
-              type="button"
-              onClick={removeSelectedFile}
-              className="text-muted-foreground hover:text-destructive transition-colors"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        ) : null}
+        {fileError ? <Alert variant="danger">{fileError}</Alert> : null}
       </div>
-
-      {fileError ? (
-        <p className="text-xs text-destructive flex items-center gap-1">
-          <AlertCircle className="h-3.5 w-3.5" />
-          <span>{fileError}</span>
-        </p>
-      ) : null}
-    </div>
+    </FormField>
   );
 }

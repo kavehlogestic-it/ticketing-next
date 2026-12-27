@@ -2,7 +2,13 @@ import "server-only";
 
 import { API_ENDPOINTS } from "@/constants/api-urls";
 import { api } from "@/lib/api/client";
-import type { PaginatedTickets, TicketDetail, TicketFilterParams, TicketSummary } from "@/types/ticket";
+import type {
+  PaginatedTickets,
+  TicketDetail,
+  TicketFilterParams,
+  TicketStats,
+  TicketSummary,
+} from "@/types/ticket";
 
 export async function getTickets(
   params: TicketFilterParams = {},
@@ -51,6 +57,11 @@ export async function getTickets(
   };
 }
 
+/** Counts over every ticket the user can see, not just one page. */
+export async function getTicketStats(token?: string | null): Promise<TicketStats> {
+  return api.get<TicketStats>(API_ENDPOINTS.TICKETS.STATS, { token });
+}
+
 export async function getTicketById(
   id: number | string,
   token?: string | null,
@@ -70,31 +81,7 @@ export async function replyToTicket(
   formData: FormData,
   token?: string | null,
 ): Promise<{ success: boolean; replyId?: number }> {
-  const attachment = formData.get("attachment") as File | null;
-  const text = (formData.get("Text") as string) || (formData.get("text") as string) || "";
-
-  if (attachment && attachment.size > 0) {
-    return api.postForm<{ success: boolean; replyId?: number }>(
-      API_ENDPOINTS.TICKETS.REPLY(ticketId),
-      formData,
-      { token },
-    );
-  }
-
-  // Try JSON first (for [FromBody] controllers), fallback to FormData
-  try {
-    return await api.post<{ success: boolean; replyId?: number }>(
-      API_ENDPOINTS.TICKETS.REPLY(ticketId),
-      { text, Text: text },
-      { token },
-    );
-  } catch {
-    return await api.postForm<{ success: boolean; replyId?: number }>(
-      API_ENDPOINTS.TICKETS.REPLY(ticketId),
-      formData,
-      { token },
-    );
-  }
+  return api.postForm(API_ENDPOINTS.TICKETS.REPLY(ticketId), formData, { token });
 }
 
 export async function closeTicket(

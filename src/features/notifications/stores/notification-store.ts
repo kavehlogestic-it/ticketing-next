@@ -8,6 +8,8 @@ import { tabAttentionManager } from "@/features/notifications/services/tab-atten
 import type { AppNotification, NotificationPreferences } from "@/features/notifications/types/notification";
 
 const STORAGE_KEY_NOTIFS = "ticket_app_notifications";
+// Whose notifications are stored, so a shared computer never shows them to someone else.
+const STORAGE_KEY_OWNER = "ticket_app_notifications_owner";
 const STORAGE_KEY_PREFS = "ticket_app_notif_prefs";
 
 interface NotificationStoreState {
@@ -25,7 +27,7 @@ interface NotificationStoreState {
   clearAll: () => void;
   dismissToast: () => void;
   updatePreferences: (prefs: Partial<NotificationPreferences>) => void;
-  loadFromStorage: () => void;
+  loadFromStorage: (accountId: number) => void;
   setActiveTicketId: (ticketId: number | null) => void;
 }
 
@@ -41,9 +43,13 @@ export const useNotificationStore = create<NotificationStoreState>((set, get) =>
   activeToast: null,
   activeTicketId: null,
 
-  loadFromStorage: () => {
+  loadFromStorage: (accountId) => {
     if (typeof window === "undefined") return;
     try {
+      if (localStorage.getItem(STORAGE_KEY_OWNER) !== String(accountId)) {
+        localStorage.removeItem(STORAGE_KEY_NOTIFS);
+        localStorage.setItem(STORAGE_KEY_OWNER, String(accountId));
+      }
       const storedNotifs = localStorage.getItem(STORAGE_KEY_NOTIFS);
       const storedPrefs = localStorage.getItem(STORAGE_KEY_PREFS);
 
@@ -66,19 +72,6 @@ export const useNotificationStore = create<NotificationStoreState>((set, get) =>
 
   addNotification: (incoming) => {
     const state = get();
-
-    // Deduplicate: skip if exact same type+ticketId+actorId was received in the last 1.5 seconds.
-    // This prevents duplicate sound/toast when both the global SignalR listener
-    // and the chat thread's dedicated subscription receive the same message.
-    const now = Date.now();
-    const isDuplicate = state.notifications.some((n) => {
-      if (n.type !== incoming.type) return false;
-      if (n.ticketId !== incoming.ticketId) return false;
-      if (n.actorId !== incoming.actorId) return false;
-      const age = now - new Date(n.createdAt).getTime();
-      return age < 1500;
-    });
-    if (isDuplicate) return;
 
     const isViewingThisTicket =
       incoming.ticketId != null &&
@@ -178,6 +171,7 @@ export const useNotificationStore = create<NotificationStoreState>((set, get) =>
     set({
       notifications: [],
       unreadCount: 0,
+      activeToast: null,
     });
   },
 

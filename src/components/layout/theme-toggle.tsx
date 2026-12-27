@@ -1,22 +1,24 @@
 "use client";
 
+import { IconButton, useTheme } from "@darkalpha/nova-ui";
 import { Moon, Sun } from "lucide-react";
-import { useTheme } from "next-themes";
-
-import { Button } from "@/components/ui/button";
 
 export function ThemeToggle() {
-  const { resolvedTheme, setTheme } = useTheme();
+  const { resolvedMode, setMode } = useTheme();
+  const isDark = resolvedMode === "dark";
 
   return (
-    <Button
+    <IconButton
       variant="ghost"
-      size="icon"
-      aria-label="Toggle theme"
-      onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+      size="sm"
+      aria-label={isDark ? "حالت روشن" : "حالت تاریک"}
+      onClick={() => setMode(isDark ? "light" : "dark")}
     >
-      <Sun className="h-4 w-4 dark:hidden" />
-      <Moon className="hidden h-4 w-4 dark:block" />
-    </Button>
+      {isDark ? (
+        <Sun key="sun" className="animate-nv-pop-in size-4" />
+      ) : (
+        <Moon key="moon" className="animate-nv-pop-in size-4" />
+      )}
+    </IconButton>
   );
 }

@@ -1,19 +1,20 @@
 import { isClosedStatus } from "@/lib/constants/ticket-status";
 import type { TicketDetail, TicketSummary, User } from "@/types/ticket";
 
+/** The backend grants support-agent rights by this role id alone. */
+export const RESPONDER_ROLE_ID = 1;
+
 /**
  * Centralized role and authorization helpers.
  * Never scatter raw checks like `user.roleTypeId === 1` throughout the UI.
  */
 
 export function isResponder(user: User | null | undefined): boolean {
-  if (!user) return false;
-  return user.roleId === 1 || user.roleName?.toLowerCase() === "admin";
+  return user?.roleId === RESPONDER_ROLE_ID;
 }
 
 export function isTicketIssuer(user: User | null | undefined): boolean {
-  if (!user) return false;
-  return user.roleId !== 1 && user.roleName?.toLowerCase() !== "admin";
+  return Boolean(user) && !isResponder(user);
 }
 
 export function canRespondToTicket(
@@ -47,8 +48,8 @@ export function canRateTicket(
   ticket: TicketSummary | TicketDetail | null | undefined,
 ): boolean {
   if (!user || !ticket) return false;
-  // Only normal users (issuers) can rate
-  if (!isTicketIssuer(user)) return false;
+  // Only the user who opened the ticket can rate it
+  if (!isTicketIssuer(user) || ticket.accountId !== user.accountId) return false;
   // Ticket must be closed
   if (!isClosedStatus(ticket.ticketStatus)) return false;
   // If already rated, cannot submit a new rating

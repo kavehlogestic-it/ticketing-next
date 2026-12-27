@@ -1,20 +1,23 @@
 "use client";
 
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  IconButton,
+  KavehAppIcon,
+} from "@darkalpha/nova-ui";
 import { Download, Share, X } from "lucide-react";
 import { useState } from "react";
 
-import { Button } from "@/components/ui/button";
 import { usePWA } from "@/features/pwa/components/pwa-provider";
 
 export function PWAInstallPrompt() {
-  const {
-    isInstallable,
-    isInstalled,
-    isIOS,
-    showInstallBanner,
-    installApp,
-    dismissInstallPrompt,
-  } = usePWA();
+  const { isInstallable, isInstalled, isIOS, showInstallBanner, installApp, dismissInstallPrompt } =
+    usePWA();
 
   const [isInstalling, setIsInstalling] = useState(false);
   const [showIOSModal, setShowIOSModal] = useState(false);
@@ -41,109 +44,85 @@ export function PWAInstallPrompt() {
     }
   };
 
+  const steps = [
+    <>
+      در پایین مرورگر Safari، روی دکمه{" "}
+      <strong className="text-foreground inline-flex items-center gap-1">
+        اشتراک‌گذاری <Share className="text-primary-text inline size-3.5" />
+      </strong>{" "}
+      (Share) ضربه بزنید.
+    </>,
+    <>
+      منو را به پایین اسکرول کرده و گزینه{" "}
+      <strong className="text-foreground">«Add to Home Screen»</strong> (افزودن به صفحه اصلی) را
+      انتخاب فرمایید.
+    </>,
+    <>
+      در گوشه بالا روی <strong className="text-foreground">«Add»</strong> بزنید تا آیکون اپلیکیشن به
+      صفحه شما اضافه شود.
+    </>,
+  ];
+
   return (
     <>
-      {/* Floating Bottom-Right / Bottom-Center Install Banner */}
-      <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+1rem)] left-3 right-3 sm:left-auto sm:right-6 sm:max-w-md z-40 animate-in slide-in-from-bottom-5 duration-300">
-        <div className="flex items-center gap-3.5 p-3.5 bg-card/95 backdrop-blur-md border border-border/80 rounded-2xl shadow-xl">
-          {/* App Icon */}
-          <div className="relative h-12 w-12 rounded-xl overflow-hidden shrink-0 border border-border shadow-xs bg-slate-900 p-0.5">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/icons/icon-192x192.png"
-              alt="تیکتینگ"
-              className="h-full w-full object-cover rounded-lg"
-            />
-          </div>
+      {/* Floating install banner */}
+      <div className="animate-nv-slide-up fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+1rem)] z-40 sm:start-auto sm:end-6 sm:max-w-md">
+        <div className="border-border bg-surface-raised relative flex items-center gap-3.5 overflow-hidden rounded-lg border p-3.5 shadow-xl">
+          <span aria-hidden className="bg-primary absolute inset-x-0 top-0 h-[3px]" />
+          <KavehAppIcon size={48} variant="navy" label="" />
 
-          {/* Text Content */}
-          <div className="flex-1 min-w-0">
-            <h2 className="text-xs sm:text-sm font-bold text-foreground truncate">
+          <div className="min-w-0 flex-1">
+            <h2 className="text-foreground truncate text-xs font-bold sm:text-sm">
               نصب اپلیکیشن سامانه تیکتینگ
             </h2>
-            <p className="text-[11px] text-muted-foreground line-clamp-1 mt-0.5">
+            <p className="text-2xs text-foreground-muted mt-0.5 line-clamp-1">
               دسترسی سریع، اعلان‌های زنده و کارکرد آفلاین
             </p>
           </div>
 
-          {/* Action Buttons */}
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex shrink-0 items-center gap-1.5">
             <Button
               size="sm"
               onClick={handleInstallClick}
-              disabled={isInstalling}
-              className="h-8 text-xs font-semibold px-3 gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
+              loading={isInstalling}
+              loadingText="در حال نصب..."
+              startIcon={<Download className="size-3.5" />}
             >
-              <Download className="h-3.5 w-3.5" />
-              <span>{isInstalling ? "در حال نصب..." : "نصب"}</span>
+              نصب
             </Button>
-
-            <Button
+            <IconButton
               variant="ghost"
-              size="icon"
+              size="sm"
               onClick={dismissInstallPrompt}
-              className="h-8 w-8 text-muted-foreground hover:text-foreground rounded-lg"
-              title="بستن پیام"
+              aria-label="بستن پیام"
             >
-              <X className="h-4 w-4" />
-            </Button>
+              <X className="size-4" />
+            </IconButton>
           </div>
         </div>
       </div>
 
-      {/* iOS Safari Installation Guide Modal */}
-      {showIOSModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="bg-card border border-border rounded-2xl p-6 max-w-sm w-full space-y-4 shadow-2xl text-right" dir="rtl">
-            <div className="flex items-center justify-between border-b border-border pb-3">
-              <h3 className="font-bold text-sm text-foreground">
-                راهنمای نصب در آیفون و آیپد (iOS)
-              </h3>
-              <button
-                onClick={() => setShowIOSModal(false)}
-                className="p-1 rounded-lg text-muted-foreground hover:text-foreground"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
+      {/* iOS Safari installation guide */}
+      <Dialog open={showIOSModal} onOpenChange={setShowIOSModal}>
+        <DialogContent size="sm" closeLabel="بستن">
+          <DialogHeader>
+            <DialogTitle className="text-sm">راهنمای نصب در آیفون و آیپد (iOS)</DialogTitle>
+          </DialogHeader>
 
-            <div className="space-y-3 text-xs text-muted-foreground leading-relaxed">
-              <div className="flex items-start gap-2.5">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary font-bold text-[11px]">
-                  ۱
+          <ol className="text-foreground-secondary space-y-3 text-xs leading-relaxed">
+            {steps.map((step, index) => (
+              <li key={index} className="flex items-start gap-2.5">
+                <span className="bg-primary text-2xs text-primary-on-solid flex size-5 shrink-0 items-center justify-center rounded-full font-bold">
+                  {(index + 1).toLocaleString("fa-IR")}
                 </span>
-                <p>
-                  در پایین مرورگر Safari، روی دکمه{" "}
-                  <strong className="text-foreground inline-flex items-center gap-1">
-                    اشتراک‌گذاری <Share className="h-3.5 w-3.5 text-primary inline" />
-                  </strong>{" "}
-                  (Share) ضربه بزنید.
-                </p>
-              </div>
+                <p>{step}</p>
+              </li>
+            ))}
+          </ol>
 
-              <div className="flex items-start gap-2.5">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary font-bold text-[11px]">
-                  ۲
-                </span>
-                <p>
-                  منو را به پایین اسکرول کرده و گزینه{" "}
-                  <strong className="text-foreground">«Add to Home Screen»</strong>{" "}
-                  (افزودن به صفحه اصلی) را انتخاب فرمایید.
-                </p>
-              </div>
-
-              <div className="flex items-start gap-2.5">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary font-bold text-[11px]">
-                  ۳
-                </span>
-                <p>
-                  در گوشه بالا روی <strong className="text-foreground">«Add»</strong> بزنید تا آیکون اپلیکیشن به صفحه شما اضافه شود.
-                </p>
-              </div>
-            </div>
-
+          <DialogFooter>
             <Button
-              className="w-full h-9 text-xs font-semibold rounded-xl"
+              fullWidth
               onClick={() => {
                 setShowIOSModal(false);
                 dismissInstallPrompt();
@@ -151,9 +130,9 @@ export function PWAInstallPrompt() {
             >
               متوجه شدم
             </Button>
-          </div>
-        </div>
-      )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

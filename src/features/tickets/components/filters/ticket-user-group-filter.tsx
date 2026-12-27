@@ -1,10 +1,13 @@
 "use client";
 
-import { ChevronDown, Users } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@darkalpha/nova-ui";
+import { Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { AVAILABLE_USER_GROUP_TYPES } from "@/constants/user-groups";
 import type { UserGroup } from "@/types/ticket";
+
+const ALL = "all";
 
 interface TicketUserGroupFilterProps {
   userGroups?: UserGroup[];
@@ -39,26 +42,24 @@ export function TicketUserGroupFilter({
   }
 
   return (
-    <div className="relative inline-flex items-center min-w-[180px] sm:min-w-[220px]">
-      <div className="pointer-events-none absolute start-3.5 flex items-center text-muted-foreground">
-        <Users className="h-4 w-4" />
-      </div>
-      <select
-        value={currentUserGroupType}
-        onChange={(e) => onUserGroupChange(e.target.value)}
-        aria-label={t("userGroupFilter")}
-        className="h-10 w-full appearance-none rounded-xl border border-border bg-background ps-10 pe-10 text-xs font-medium text-foreground transition-colors hover:border-primary/50 focus:border-primary focus:outline-hidden focus:ring-1 focus:ring-primary shadow-2xs"
-      >
-        <option value="">{t("allUserGroups")}</option>
+    <Select
+      value={currentUserGroupType || ALL}
+      onValueChange={(value) => onUserGroupChange(value === ALL ? "" : value)}
+    >
+      <SelectTrigger aria-label={t("userGroupFilter")} className="min-w-[180px] sm:min-w-[220px]">
+        <span className="flex items-center gap-2">
+          <Users className="text-foreground-muted size-4" />
+          <SelectValue />
+        </span>
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value={ALL}>{t("allUserGroups")}</SelectItem>
         {options.map((opt) => (
-          <option key={opt.id} value={String(opt.id)}>
+          <SelectItem key={opt.id} value={String(opt.id)}>
             {opt.title}
-          </option>
+          </SelectItem>
         ))}
-      </select>
-      <div className="pointer-events-none absolute end-3.5 flex items-center text-muted-foreground">
-        <ChevronDown className="h-4 w-4 opacity-70" />
-      </div>
-    </div>
+      </SelectContent>
+    </Select>
   );
 }

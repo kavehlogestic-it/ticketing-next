@@ -1,5 +1,6 @@
 import "@/styles/globals.css";
 
+import { KavehLoader, ThemeScript } from "@darkalpha/nova-ui";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { notFound } from "next/navigation";
@@ -8,10 +9,10 @@ import type { ReactNode } from "react";
 import { Suspense } from "react";
 
 import { Header } from "@/components/layout/header";
+import { THEME_STORAGE_KEY } from "@/config/theme";
 import { getStaticMessages } from "@/i18n/request";
 import { routing } from "@/i18n/routing";
-import { getCurrentUser } from "@/lib/auth/session";
-import { getAccessToken } from "@/lib/auth/token-store";
+import { getCurrentUserOrNull } from "@/lib/auth/session";
 import { cn } from "@/lib/helpers/cn";
 import { AppProviders } from "@/providers/app-providers";
 
@@ -75,7 +76,10 @@ type Props = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0f172a",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#295097" },
+    { media: "(prefers-color-scheme: dark)", color: "#071730" },
+  ],
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -104,9 +108,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         { url: "/favicon.png", sizes: "192x192", type: "image/png" },
         { url: "/icons/icon-512x512.png", sizes: "512x512", type: "image/png" },
       ],
-      apple: [
-        { url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
-      ],
+      apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
       shortcut: ["/favicon.png"],
     },
   };
@@ -120,8 +122,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   }
 
   const messages = getStaticMessages(locale);
-  const currentUser = await getCurrentUser();
-  const token = await getAccessToken();
+  const currentUser = await getCurrentUserOrNull();
 
   return (
     <html
@@ -130,21 +131,23 @@ export default async function LocaleLayout({ children, params }: Props) {
       className={vazirmatn.variable}
       suppressHydrationWarning
     >
+      <head>
+        <ThemeScript storageKey={THEME_STORAGE_KEY} />
+      </head>
       <body
         className={cn(
-          "min-h-[100dvh] h-[100dvh] max-h-[100dvh] overflow-hidden flex flex-col bg-background font-sans antialiased",
+          "flex h-[100dvh] max-h-[100dvh] min-h-[100dvh] flex-col overflow-hidden antialiased",
           vazirmatn.className,
         )}
-        cz-shortcut-listen="true"
       >
         <NextIntlClientProvider messages={messages} locale={locale}>
-          <AppProviders currentUser={currentUser} token={token}>
+          <AppProviders accountId={currentUser?.accountId} locale={locale}>
             <Header locale={locale} />
-            <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
               <Suspense
                 fallback={
-                  <div className="flex-1 flex items-center justify-center p-8">
-                    <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+                  <div className="flex flex-1 items-center justify-center p-8">
+                    <KavehLoader variant="ring" size={56} label="در حال بارگذاری" />
                   </div>
                 }
               >

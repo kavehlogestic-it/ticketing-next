@@ -2,11 +2,10 @@ import "server-only";
 
 import { cookies } from "next/headers";
 
-import type { User } from "@/types/ticket";
-
+/** The backend's SignalR hub reads the same cookie name (Program.cs). */
 const ACCESS_TOKEN_COOKIE = "__access_token";
-const REFRESH_TOKEN_COOKIE = "__refresh_token";
-const USER_SESSION_COOKIE = "__user_session";
+/** Written by earlier versions; removed at login and logout. */
+const LEGACY_COOKIES = ["__refresh_token", "__user_session"];
 
 /**
  * Determine if cookies should have the Secure flag.
@@ -24,58 +23,26 @@ export async function getAccessToken(): Promise<string | null> {
   return store.get(ACCESS_TOKEN_COOKIE)?.value ?? null;
 }
 
-export async function getRefreshToken(): Promise<string | null> {
-  const store = await cookies();
-  return store.get(REFRESH_TOKEN_COOKIE)?.value ?? null;
-}
-
-export async function getUserSession(): Promise<User | null> {
-  const store = await cookies();
-  const raw = store.get(USER_SESSION_COOKIE)?.value;
-  if (!raw) return null;
-  try {
-    return JSON.parse(decodeURIComponent(raw)) as User;
-  } catch {
-    return null;
-  }
-}
-
+/** Stores the token for exactly as long as the backend accepts it. */
 export async function setTokens({
   accessToken,
-  refreshToken,
-  user,
+  expiresAt,
 }: {
   accessToken: string;
-  refreshToken?: string;
-  user?: User;
+  expiresAt: string;
 }) {
   const store = await cookies();
-  const accessTtl = Number(process.env.AUTH_ACCESS_TOKEN_TTL ?? 480 * 60); // 480 minutes
-  const refreshTtl = Number(process.env.AUTH_REFRESH_TOKEN_TTL ?? 7 * 86400); // 7 days
-
-  const shared = {
+  store.set(ACCESS_TOKEN_COOKIE, accessToken, {
     httpOnly: true,
     secure: isSecure,
-    sameSite: "lax" as const,
+    sameSite: "lax",
     path: "/",
-  };
-
-  store.set(ACCESS_TOKEN_COOKIE, accessToken, { ...shared, maxAge: accessTtl });
-  if (refreshToken) {
-    store.set(REFRESH_TOKEN_COOKIE, refreshToken, { ...shared, maxAge: refreshTtl });
-  }
-  if (user) {
-    store.set(USER_SESSION_COOKIE, encodeURIComponent(JSON.stringify(user)), {
-      ...shared,
-      httpOnly: true,
-      maxAge: accessTtl,
-    });
-  }
+    expires: new Date(expiresAt),
+  });
+  for (const name of LEGACY_COOKIES) store.delete(name);
 }
 
 export async function clearTokens() {
   const store = await cookies();
-  store.delete(ACCESS_TOKEN_COOKIE);
-  store.delete(REFRESH_TOKEN_COOKIE);
-  store.delete(USER_SESSION_COOKIE);
+  for (const name of [ACCESS_TOKEN_COOKIE, ...LEGACY_COOKIES]) store.delete(name);
 }
